@@ -56,11 +56,11 @@ assessment AS (
                WHERE sa.score IS NULL OR BTRIM(sa.score) IN ('', '?')
            )::BIGINT AS null_or_missing_score_records,
            COUNT(*) FILTER (
-               WHERE BTRIM(sa.score) ~ '^-?[0-9]+(\\.[0-9]+)?$'
+               WHERE BTRIM(sa.score) ~ '^-?[0-9]+(\.[0-9]+)?$'
                  AND BTRIM(sa.score)::NUMERIC = 0
            )::BIGINT AS observed_zero_score_records,
            COUNT(*) FILTER (
-               WHERE BTRIM(sa.score) ~ '^-?[0-9]+(\\.[0-9]+)?$'
+               WHERE BTRIM(sa.score) ~ '^-?[0-9]+(\.[0-9]+)?$'
                  AND BTRIM(sa.score)::NUMERIC <> 0
            )::BIGINT AS nonzero_score_records,
            COUNT(*) FILTER (WHERE BTRIM(sa.date_submitted) = '-1')::BIGINT
