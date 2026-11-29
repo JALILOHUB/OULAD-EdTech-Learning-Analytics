@@ -1,0 +1,16 @@
+check,observed,expected,status,interpretation
+Current SQL hash,False,False,PASS,Retained exports match the current canonical SQL.
+Result set 2 grouped grain,385,0,FAIL,Duplicate-key count at the declared result-set grain.
+Result set 3 case grain,0,0,PASS,Duplicate-key count at the declared result-set grain.
+Result set 4 grouped grain,0,0,PASS,Duplicate-key count at the declared result-set grain.
+Result set 5 assessment grain,0,0,PASS,Duplicate-key count at the declared result-set grain.
+Result set 2 records equal distinct learners,True,True,PASS,Checks learner uniqueness inside each assessment-state group.
+Result set 4 source rows equal distinct assessment-learner pairs,True,True,PASS,Checks pair uniqueness inside each negative-day group.
+All date_submitted = -1 cases,1927,1927,PASS,Complete case-level sentinel export.
+Banked -1 cases,1909,1909,PASS,"Transferred results are historical context, not current submissions."
+Non-banked -1 cases,18,18,PASS,The -1 sentinel is not an actual submission day.
+Rows with relative submission day below -1,130,130,PASS,Result set 4 is aggregated and cannot test learner-level registration ordering.
+Result sets 2 and 5 assessment-level reconciliation,True,True,PASS,"Compares recorded, banked, non-banked, non-negative, and -1 counts by assessment."
+Candidate-eligible current results do not exceed candidate denominator,True,True,PASS,Necessary bound only; complete registration-population totals are not exported.
+Full registration population by assessment,Not present in P3.09 exports,All registrations per module-presentation,NOT_TESTABLE,Requires a separate read-only cohort reconciliation.
+Pass count at score threshold 40,Not present in grouped score output,Count of current valid scores >= 40,NOT_TESTABLE,"P3.09 exports score states and ranges, not the count above the pass threshold."
