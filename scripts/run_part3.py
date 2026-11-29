@@ -20,7 +20,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SQL_DIR = ROOT / "sql" / "05_part3"
 OUTPUT_ROOT = ROOT / "outputs" / "an8" / "part3"
 TARGET_DATABASE = "oulad_an8_work"
-QUERY_PATTERN = re.compile(r"^P3\.0[0-9]$")
+QUERY_PATTERN = re.compile(r"^P3\.[0-9]{2}$")
 FETCH_SIZE = 10_000
 
 
@@ -34,7 +34,7 @@ def sha256_file(path: Path) -> str:
 
 def resolve_query(query_id: str) -> Path:
     if not QUERY_PATTERN.fullmatch(query_id):
-        raise ValueError("Use one query ID from P3.00 through P3.09.")
+        raise ValueError("Use one query ID from P3.00 through P3.10.")
     matches = sorted(SQL_DIR.glob(f"{query_id}_*.sql"))
     if len(matches) != 1:
         raise FileNotFoundError(
