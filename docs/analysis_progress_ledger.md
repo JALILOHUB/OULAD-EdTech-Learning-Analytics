@@ -1,3 +1,17 @@
+## Current working snapshot — Part 3 assessment validation and P3.10 preparation
+
+- **Repository authority:** this ledger is a dated working record, not a substitute for inspecting the repository's current default branch, active pull requests, current SQL, notebooks, and evidence files at the time work resumes. Any branch names, commit references, or execution states in older entries are historical unless reverified.
+- **Verified historical execution:** P3.09 was executed locally as read-only on 2026-11-27T19:19:11Z; five result sets returned 57, 920, 1,927, 22, and 195 rows (3,121 total). Eight aggregated/assessment-level evidence CSVs are published in `reports/evidence/AN8_P3_09/`; full learner-level exports remain local and ignored.
+- **P3.09 validation correction:** Notebook 11's Result Set 2 duplicate-grain key omitted `deadline_timing_state`, although the SQL GROUP BY includes it. The notebook source was corrected in the repository to include this fifth dimension. This correction has not yet been executed locally; the expected effect is to remove the false duplicate-key findings, not to alter the SQL result set.
+- **P3.08 static correction:** both decimal-score regex expressions were corrected to use a single escaped decimal point. PostgreSQL execution is still pending.
+- **P3.10 prepared:** `sql/05_part3/P3.10_negative_day_registration_order.sql` returns case-level non-banked negative submission-day rows and classifies registration-versus-submission ordering. Expected row count is 148 (130 below -1 plus 18 equal to -1), based on retained P3.09/P3.05 summaries. This is an expectation to verify, not an executed result.
+- **Runner update:** `scripts/run_part3.py` now accepts two-digit query IDs from P3.00 through P3.10. Static source change only; local invocation remains pending.
+- **Interpretation guardrails:** banked results are transferred history; 173 missing scores remain distinct from 329 observed zero scores; the P3.09 candidate opportunity denominator and 73.07% arithmetic ratio are not approved KPIs. P3.10 does not itself resolve withdrawal-after-submission for the 1,521 cases.
+- **Cleaning direction:** `oulad_an8_work` is the isolated transformation workspace. `source_ref` remains the rebuild/audit reference; approved transformations may remove, normalize, classify, or aggregate rows in `working` and `derived`, with every operation recorded in `audit`. The original `oulad_analytics` and its RAW/QUALITY/STAGING layers remain protected.
+- **Next owner-returned evidence:** synchronize the repository while preserving the locally executed Notebook 11 outputs; run the corrected P3.09 validation cell only; inspect P3.08 static syntax and execute it only if its baseline is still needed; execute P3.10 once through the updated runner; return the manifest and compact result summary. Do not start persistent cleaning writes until semantic rules are approved.
+
+---
+
 # OULAD Analysis — Progress Ledger
 
 ## Current authoritative snapshot — 2026-11-26 (AN8 Part 3 diagnostic review)
