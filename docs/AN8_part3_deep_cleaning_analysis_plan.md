@@ -415,6 +415,18 @@ P3.10 does not resolve the separate hypothesis that 1,521 students with results 
 
 **Execution state:** P3.10 SQL is prepared and the runner now accepts two-digit IDs through P3.10. Local execution and result review are pending.
 
+### Additional assessment findings from the published P3.09 evidence
+
+The assessment catalogue and opportunity reconciliation products support the following descriptive findings:
+
+- There are 13 Exam assessment items with known due days. Three (all in DDD: 2013B, 2013J, and 2014B) have recorded result rows (602, 968, and 524 respectively); the other ten known-due Exam items (EEE, FFF, and GGG presentations) have zero linked result rows in `student_assessment`. This is **absence of recorded result rows**, not proof that learners did not attend or attempt the exam.
+- The catalogue contains 11 Exam items without a known due day. Three of these have linked result rows (CCC 2014B: 747; CCC 2014J: 1,168; DDD 2014J: 950); the other eight have none.
+- For current non-banked, non-negative dated results with known due days, TMA timing is 52,371 before (53.98%), 28,319 on (29.19%), and 16,320 after (16.82%), out of 97,010 records. CMA timing is 35,745 before (51.14%), 1,150 on (1.65%), and 32,991 after (47.21%), out of 69,886 records. Negative-day review rows are excluded from these timing percentages. These distributions support reporting TMA and CMA separately; they do not establish a single universal notion of deadline compliance.
+- The source paper states that when a final-exam cut-off day is missing, the exam takes place during the last week of the module-presentation, and that final-exam results are usually absent because they are scored and used for final marking immediately at the end of the module. This supports a **last-week timing window as a documented source convention**, not a fabricated exact due day. Keep the original due day missing; if an analytical estimate is needed, store a separate inferred window and provenance flag. Source: Kuzilek, Hlosta & Zdrahal (2017), *Open University Learning Analytics dataset*, Scientific Data 4, 170171, https://doi.org/10.1038/sdata.2017.171.
+
+The percentages above are derived from the published aggregated P3.09 timing summary and are descriptive, not approved KPI definitions. The exam-result absence finding is based on the assessment-level reconciliation export. Recheck these products if their generating SQL or evidence files change.
+
+
 ### Provisional stakeholder metric contracts (pending final P3.09 reconciliation and P3.10 review)
 
 | Stakeholder question | Proposed measure | Population / denominator | Numerator or classification | Exclusions and disclosure |
