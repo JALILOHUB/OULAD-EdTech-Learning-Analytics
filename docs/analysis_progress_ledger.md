@@ -1,4 +1,5 @@
-## Current working snapshot — Part 3 assessment validation and P3.10 preparation
+# OULAD Analysis — Progress Ledger
+
 
 - **Repository authority:** this ledger is a dated working record, not a substitute for inspecting the repository's current default branch, active pull requests, current SQL, notebooks, and evidence files at the time work resumes. Any branch names, commit references, or execution states in older entries are historical unless reverified.
 - **Verified historical execution:** P3.09 was executed locally as read-only on 2026-11-27T19:19:11Z; five result sets returned 57, 920, 1,927, 22, and 195 rows (3,121 total). Eight aggregated/assessment-level evidence CSVs are published in `reports/evidence/AN8_P3_09/`; full learner-level exports remain local and ignored.
