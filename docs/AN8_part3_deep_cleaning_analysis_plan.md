@@ -379,7 +379,7 @@ P3.05's retained export contains four result sets. The direct row-level and grou
 A notebook review found and corrected a duplicate loader definition that bypassed SQL-hash validation. P3.02/P3.05 outputs and dependent review-cell outputs were cleared after this correction. Their exports must be reloaded only through the hash-aware function; a stale manifest must remain explicitly historical. No source data, original database layers, or persistent derived objects were modified.
 
 
-## 14. Assessment opportunity and temporal semantics — P3.09 (prepared)
+## 14. Assessment opportunity and temporal semantics — P3.09 (executed; interpretation and validation remain open)
 
 The retained P3.05 result set shows 1,927 records with `date_submitted = -1`: 1,909 have `is_banked = 1` and 18 have `is_banked = 0`. The strong concentration among banked records is consistent with transferred assessment results, not current-presentation submissions. The 18 non-banked cases (11 CMA and 7 TMA in the retained grouped output) remain unresolved and require row-level review. The other 130 negative-day records below -1 comprise 59 CMA, 70 TMA, and one TMA record with a missing score. These are not interchangeable with the -1 banked-transfer pattern. P3.09 keeps non-banked negative dates out of current-submission coverage until reviewed.
 
@@ -392,12 +392,30 @@ P3.09 extends the assessment analysis with five result sets:
 
 The candidate eligible population is defined provisionally as students registered on or before the known assessment due day and not recorded as withdrawn before that day. Withdrawal exactly on the deadline is separate. A Withdrawn final outcome with no usable unregistration day is also reported separately rather than treated as still enrolled. Unknown registration dates remain unknown. Current-result coverage counts only non-banked rows with a non-negative submission day. Assessments without a known due day (including exams with missing due dates) cannot enter a deadline-based denominator and must be reported separately. This candidate population is not an approved KPI until source-grain counts, join cardinality, result coverage, and denominator reconciliation pass.
 
-**Execution state:** P3.09 SQL, the runner's P3.09 query-ID support, and a guarded Notebook 11 execution cell are prepared on `feat/an8-part3-diagnostic-interpretation`. No P3.09 PostgreSQL execution is claimed. The runner remains read-only. No derived or persistent database object has been created.
+**Execution state:** P3.09 was executed locally as a read-only diagnostic on 2026-11-27T19:19:11Z (10.577 seconds; five result sets: 57, 920, 1,927, 22, and 195 rows). Eight aggregated/assessment-level evidence products are published under `reports/evidence/AN8_P3_09/`; learner-level exports and the manifest remain in ignored local outputs. The Result Set 2 validation key in Notebook 11 was corrected to include `deadline_timing_state`, matching the SQL GROUP BY. The corrected cell still requires local execution. No derived or persistent database object has been created.
 
 **Next analysis decisions after execution:** determine whether non-banked -1 records are invalid/missing timestamps or another source state; assess whether negative days below -1 are legitimate or anomalous in context; quantify the assessment opportunity denominator by assessment type/presentation; reconcile current non-banked results to eligible students; separate transfer-credit/previous-attempt outcomes from current assessment participation; and define stakeholder-facing measures only after these tests.
 
 
-### Provisional stakeholder metric contracts (pending P3.09 results)
+
+
+### P3.09 validation repair
+
+The original Python duplicate-grain check for Result Set 2 used only four columns and omitted `deadline_timing_state`, although the SQL groups by that fifth dimension. This generated false duplicate findings. The notebook check was corrected to use the full five-column grain. The correction does not change SQL or exported source rows; rerun the local validation cell against the retained hash-verified exports before accepting the repaired result.
+
+P3.08's two score-decimal regex expressions were also corrected to use a literal decimal point. Static correction is not equivalent to PostgreSQL execution; retain the execution gate.
+
+### P3.10 — Non-banked negative submission-day registration order
+
+P3.10 is a read-only case-level follow-up over all non-banked rows with negative `date_submitted`. It compares the recorded relative submission day with the student's registration day and returns the assessment, presentation, due day, score, registration day, unregistration day, and a registration-versus-submission classification.
+
+The expected count is 148 cases (130 with a day below -1 and 18 with day -1), derived from retained P3.05/P3.09 summaries. This is an expectation, not a verified P3.10 result. If all 148 cases are classified as registered before/on the recorded submission day, the negative values are temporally consistent with early submission relative to the presentation start; they must not be recoded solely because they are negative. Any `SUBMITTED_BEFORE_REGISTRATION` case or unknown registration date remains a separate review state.
+
+P3.10 does not resolve the separate hypothesis that 1,521 students with results and a Withdrawn outcome may have submitted before withdrawing. That requires a distinct comparison between `date_submitted` and `date_unregistration`, with explicit handling of missing withdrawal dates and the meaning of the retrospective outcome.
+
+**Execution state:** P3.10 SQL is prepared and the runner now accepts two-digit IDs through P3.10. Local execution and result review are pending.
+
+### Provisional stakeholder metric contracts (pending final P3.09 reconciliation and P3.10 review)
 
 | Stakeholder question | Proposed measure | Population / denominator | Numerator or classification | Exclusions and disclosure |
 |---|---|---|---|---|
@@ -407,6 +425,6 @@ The candidate eligible population is defined provisionally as students registere
 | How did learners perform when a current score was recorded? | **Pass rate among valid current scores** | Distinct eligible learners with a non-banked numeric score in 0–100 | Scores >=40 divided by valid current scores; scores <40 are below threshold | A score of 0 is valid and below threshold; missing/unparseable scores are separate; banked results reported separately; exam score reporting may remain possible even when due-date timeliness is not |
 | How much of the recorded result history is transferred? | **Banked-result share** (context measure) | All student-assessment result rows for the assessment | Rows with `is_banked=1` | Not a current submission or participation measure; show counts alongside share |
 
-These are proposed definitions in stakeholder language, not approved KPIs or implemented derived tables. Final approval depends on P3.09: source-grain reconciliation, one-to-one student-registration joins, assessment-specific denominator totals, and the treatment of the 18 non-banked -1 records. For TMA/CMA, the OULAD descriptor states that a learner who does not submit has no result recorded; absence of a result row can therefore support a "no recorded submission" category once the eligible population is validated. Exam records require separate handling because the descriptor notes that final-exam results are often absent and the retained data has 11 Exam items with unknown due dates.
+These are proposed definitions in stakeholder language, not approved KPIs or implemented derived tables. Final approval depends on corrected P3.09 validation, source-grain reconciliation, one-to-one student-registration joins, assessment-specific denominator totals, the treatment of the 18 non-banked -1 records, and P3.10 review. For TMA/CMA, the OULAD descriptor states that a learner who does not submit has no result recorded; absence of a result row can therefore support a "no recorded submission" category once the eligible population is validated. Exam records require separate handling because the descriptor notes that final-exam results are often absent and the retained data has 11 Exam items with unknown due dates.
 
 **Derived-output design after approval:** preserve the source result row as the audit anchor; create one assessment-opportunity row per `(code_module, code_presentation, id_assessment, id_student)`; store separate fields for eligibility, banked transfer, current submission date state, timeliness, score validity, and score attainment. Keep the original source columns and add a rule/version identifier. Do not compress these states into one "participated" or "engaged" flag.
