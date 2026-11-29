@@ -754,3 +754,14 @@ P3.08 contained two decimal-score regular expressions with a double-escaped deci
 Added P3.10 as a read-only, case-level diagnostic for non-banked negative submission-day records. It compares each recorded negative relative submission day with the student's registration day and preserves unknown registration dates as a separate state. The expected 148 rows (130 below -1 plus 18 equal to -1) are derived from previously retained summaries and remain unverified until local execution.
 
 P3.09's five result sets were executed locally on 2026-11-27 and the eight aggregated/assessment-level evidence products are published. The corrected validation cell, P3.08, and P3.10 have not been executed locally as part of these repository changes. No database data, source_ref relation, working/derived object, or original RAW/STAGING data was modified. No Power BI or predictive work was started.
+
+
+## Part 3 — P3.10 notebook gate and assessment evidence review
+
+Added a guarded P3.10 execution/review section to Notebook 11. Its authorization flag defaults to False, it requires the P3.00/P3.07 gates, expects one result set, reports the case count and duplicate assessment-student key count, summarizes registration-versus-submission states, and displays only cases requiring review. The complete case-level export remains in the local ignored output directory.
+
+Reviewed the published P3.09 assessment catalogue, opportunity reconciliation, timing summary, and negative-day summary. The 13 known-due Exam items include three with recorded result rows (all DDD: 602, 968, and 524) and ten with no linked result rows (EEE, FFF, and GGG). Of 11 Exam items with unknown due days, three have linked result rows (747, 1,168, and 950) and eight have none. The source paper documents that exams with missing cut-off days occur during the final week of the presentation and that final-exam results are usually absent because they are used immediately for final marking; therefore missing result rows must not be described as confirmed non-participation.
+
+For current non-banked non-negative dated results with known due days, the timing distribution is: TMA 53.98% before, 29.19% on, and 16.82% after (n=97,010); CMA 51.14% before, 1.65% on, and 47.21% after (n=69,886). These are descriptive record-level distributions, not approved KPIs. They support keeping TMA and CMA timing separate.
+
+P3.10 and the corrected P3.09 validation cell have not been executed locally. No SQL runtime, database write, data cleaning, or derived table creation is claimed.
