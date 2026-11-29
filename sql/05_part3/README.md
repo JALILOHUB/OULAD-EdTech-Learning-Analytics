@@ -1,6 +1,6 @@
 # Part 3 — Source Semantics and Controlled Cleaning
 
-**Status:** P3.00–P3.09 are prepared SELECT-only diagnostics. On 2026-11-26, the owner created `oulad_an8_work`, verified the schemas/tables, and committed the seven-file source import. P3 SQL execution remains pending. Use Notebook 11 as the primary auditable execution interface.
+**Status:** P3.00–P3.10 are read-only diagnostic queries. P3.00/P3.07 structural gates and P3.09 have owner-reported local execution evidence; P3.10 is prepared and awaits local execution. Use Notebook 11 as the primary auditable execution interface.
 
 ## Execution contract
 
@@ -21,7 +21,7 @@ The P3 diagnostic SQL is read-only. Do not run these files against oulad_analyti
 | P3.06 | P3.06_categorical_and_numeric_domain_audit.sql | Category tokens/domains and numeric ranges, including VLE day/click fields | HIGH |
 | P3.07 | P3.07_cross_domain_grain_and_join_validation.sql | Candidate-key uniqueness, cohort reconciliation, and activity reference-match cardinality | HIGH |
 | P3.08 | P3.08_educational_indicator_baseline.sql | Source-faithful educational indicator baseline by presentation/outcome | HIGH |
-| P3.09 | P3.09_assessment_opportunity_and_temporal_semantics.sql | Assessment transfer states, negative submission dates, deadline timing, and candidate eligible denominators | MEDIUM |
+| P3.09 | P3.09_assessment_opportunity_and_temporal_semantics.sql | Assessment transfer states, negative submission dates, deadline timing, and candidate eligible denominators | MEDIUM |\n| P3.10 | P3.10_negative_day_registration_order.sql | Case-level registration-versus-submission ordering for all non-banked negative submission-day records | LOW–MEDIUM |
 
 ## Required operating rules
 
@@ -70,4 +70,4 @@ P3.05's retained four-result export reports 1,927 `date_submitted = -1` records:
 
 P3.09 returns five result sets: (1) assessment catalogue/weighting by presentation and type; (2) per-assessment banked, score, submission-day and deadline-timing states; (3) all -1 records with registration, withdrawal, prior-attempt and outcome context; (4) every negative submission day by assessment type, banked status and score state; and (5) per-assessment candidate opportunity denominators reconciled to banked and non-banked results and enrollment states. Assessments with unknown due dates are excluded from deadline-based denominators and must be reported separately. Withdrawals on the deadline, Withdrawn outcomes with unknown unregistration dates, and unknown registration dates remain explicit review categories. Current-result coverage counts only non-banked records with non-negative submission days.
 
-P3.09 and its runner/Notebook 11 gate are prepared only. It has not been executed against PostgreSQL. The candidate denominator is not an approved production KPI until its population rules and result reconciliation have been reviewed.
+P3.09 was executed locally as a read-only diagnostic on 2026-11-27T19:19:11Z (10.577 seconds; five result sets containing 3,121 rows in total). Its eight aggregated/assessment-level evidence CSVs and README are published under `reports/evidence/AN8_P3_09/`; complete case-level exports and the execution manifest remain in ignored local outputs. The Result Set 2 Python grain check was corrected to include `deadline_timing_state`; the corrected cell still requires local execution against the retained exports. The candidate denominator remains provisional and is not an approved production KPI.\n\nP3.10 is a read-only case-level follow-up expected to return 148 non-banked negative-day records (130 days below -1 and 18 equal to -1). It compares each recorded negative relative submission day with the student's registration day. A row classified `SUBMITTED_BEFORE_REGISTRATION` is a review case; it is not automatically deleted or recoded. P3.10 has not yet been executed locally. The runner now accepts two-digit query IDs through P3.10. P3.08's decimal-score regular expressions were corrected from a double-escaped decimal point to the intended literal decimal point; this is a static SQL correction and still requires local execution validation.
