@@ -1,11 +1,11 @@
 -- [P3.08] Educational indicator baseline for AN9 comparison
 -- Question: What do source-faithful platform activity and assessment participation look like by module-presentation and retrospective outcome?
--- Expectation: Registered student-presentations remain the denominator; whole-source and 0..L activity, submission records, and score states remain distinct.
+-- Expectation: Registered student-presentations remain the denominator; whole-source and 0..L activity, non-banked current result rows, banked transfer rows, and score states remain distinct.
 -- Grain: One row per module-presentation and retrospective final_result, including an explicit missing-outcome group if present.
 -- Source: source_ref.student_registration, student_info, courses, student_vle, student_assessment, assessments.
 -- Safety: READ-ONLY SELECT. No composite engagement score, causal interpretation, early-warning claim, or source correction.
 -- Runtime: HIGH; aggregates student_vle and assessment submissions. Run alone after P3.07 join checks.
--- Read as: VLE activity is recorded platform interaction, not direct learning. final_result is retrospective. This is the source-faithful AN9-A baseline; later comparisons must hold grain, cohort, denominator, time window, and definitions constant.
+-- Read as: VLE activity is recorded platform interaction, not direct learning. final_result is retrospective. The current result-presence indicator uses non-banked rows only; banked transfer rows are reported separately and are not counted as current submissions. Score-state totals remain descriptive of all result rows. This is the source-faithful AN9-A baseline; later comparisons must hold grain, cohort, denominator, time window, and definitions constant.
 
 -- 1. Preserve the registration cohort and attach outcome/course context.
 WITH cohort AS (
