@@ -1,13 +1,13 @@
--- [P3.10] Non-banked negative submission days: registration order (case level)
--- Question: Were non-banked negative submission-day records dated before or on the learner's registration day?
--- Expectation: Return the 148 non-banked negative-day cases (130 below -1 plus 18 equal to -1), classified by registration-versus-submission order.
+-- [P3.10] Non-banked negative submission-day registration order (case level)
+-- Question: Which non-banked negative submission-day records are temporally comparable with registration?
+-- Expectation: Return 148 cases (130 below -1 plus 18 equal to -1); treat -1 as a non-comparable sentinel state.
 -- Grain: One row per assessment-student result; expected source-grain key (id_assessment, id_student).
 -- Source: source_ref.student_assessment, source_ref.assessments, source_ref.student_registration.
 -- Safety: READ-ONLY SELECT. No recoding, deletion, imputation, or inferred submission date. Registration joins use the tested student/module/presentation key.
 -- Runtime: LOW to MEDIUM; bounded to negative non-banked assessment records.
--- Read as: REGISTERED_BEFORE_OR_ON_SUBMISSION is temporally consistent with registration preceding the recorded negative offset; SUBMITTED_BEFORE_REGISTRATION is a review case, not an automatic deletion. A negative relative day is not itself proof of an invalid submission.
+-- Read as: -1 is not compared as a literal day. Other negative offsets are compared with registration day; unknown registration dates remain explicit. Temporal consistency does not by itself prove that the source timestamp is correct.
 
--- 1. Parse assessment due days and registration/unregistration offsets defensively.
+-- 1. Parse due, registration, withdrawal, and submission offsets defensively.
 WITH a AS (
     SELECT
         id_assessment,
@@ -48,6 +48,7 @@ negative_results AS (
     WHERE BTRIM(is_banked) = '0'
       AND BTRIM(date_submitted) ~ '^-[0-9]+$'
 )
+-- 2. Keep the sentinel separate and expose comparable temporal differences.
 SELECT
     sa.id_assessment,
     sa.id_student,
@@ -60,11 +61,29 @@ SELECT
     r.registration_day,
     r.unregistration_day,
     CASE
-        WHEN r.registration_day IS NULL THEN 'REGISTRATION_DAY_UNKNOWN'
+        WHEN sa.submitted_day = -1
+            THEN 'SENTINEL_MINUS_ONE_NOT_COMPARABLE'
+        WHEN r.registration_day IS NULL
+            THEN 'REGISTRATION_DAY_UNKNOWN'
         WHEN r.registration_day <= sa.submitted_day
             THEN 'REGISTERED_BEFORE_OR_ON_SUBMISSION'
         ELSE 'SUBMITTED_BEFORE_REGISTRATION'
-    END AS registration_vs_submission
+    END AS registration_vs_submission,
+    CASE
+        WHEN sa.submitted_day = -1 OR r.unregistration_day IS NULL
+            THEN NULL
+        ELSE r.unregistration_day < sa.submitted_day
+    END AS unregistered_before_submission,
+    CASE
+        WHEN sa.submitted_day = -1 OR r.registration_day IS NULL
+            THEN NULL
+        ELSE sa.submitted_day - r.registration_day
+    END AS days_after_registration,
+    CASE
+        WHEN sa.submitted_day = -1 OR a.due_day IS NULL
+            THEN NULL
+        ELSE a.due_day - sa.submitted_day
+    END AS days_before_due
 FROM negative_results AS sa
 JOIN a
   ON a.id_assessment = sa.id_assessment
