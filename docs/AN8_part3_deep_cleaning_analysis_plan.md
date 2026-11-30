@@ -352,9 +352,9 @@ The dashboard must not equate VLE activity with learning, interpret missing acti
 | P3.06 | sql/05_part3/P3.06_categorical_and_numeric_domain_audit.sql | Observed categorical tokens and numeric ranges, including VLE date and click fields |
 | P3.07 | sql/05_part3/P3.07_cross_domain_grain_and_join_validation.sql | Candidate-key duplicates, registration/profile key-set reconciliation, activity reference-match cardinality |
 | P3.08 | sql/05_part3/P3.08_educational_indicator_baseline.sql | Source-faithful educational baseline by presentation and retrospective outcome |
-| P3.09 | sql/05_part3/P3.09_assessment_opportunity_and_temporal_semantics.sql | Assessment opportunity, banked transfer, score state, and deadline reconciliation | MEDIUM |
-| P3.10 | sql/05_part3/P3.10_negative_day_registration_order.sql | Case-level registration ordering for non-banked negative submission days; -1 sentinel is not comparable | LOW–MEDIUM |
-| P3.11 | sql/05_part3/P3.11_submission_vs_withdrawal_timing.sql | Case-level submission-versus-withdrawal timing for the exact P3.09 1,521-row cohort | LOW–MEDIUM |
+| P3.09 | sql/05_part3/P3.09_assessment_opportunity_and_temporal_semantics.sql | Assessment opportunity, banked transfer, score state, and deadline reconciliation |
+| P3.10 | sql/05_part3/P3.10_negative_day_registration_order.sql | Case-level registration ordering for non-banked negative submission days; -1 sentinel is not comparable |
+| P3.11 | sql/05_part3/P3.11_submission_vs_withdrawal_timing.sql | Case-level submission-versus-withdrawal timing for the exact P3.09 1,521-row cohort |
 
 All query files must carry Question, Expectation, Grain, Source, Safety, Runtime, and Read as headers. P3.00 is the import gate; P3.07 is the grain/join gate. Neither a prepared SQL file nor a dry-run is evidence of database query execution.
 
