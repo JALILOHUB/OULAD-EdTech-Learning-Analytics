@@ -339,7 +339,7 @@ The dashboard must not equate VLE activity with learning, interpret missing acti
 
 ## 12. Part 3 query and execution plan
 
-The P3.00–P3.08 files are prepared SELECT-only diagnostics on feat/an8-part3-semantic-cleaning. They have not been executed. The target is oulad_an8_work.source_ref, containing the seven source CSVs with original column names and TEXT values.
+**Historical planning snapshot (superseded):** this paragraph described the initial P3.00–P3.08 preparation state before the isolated work database and subsequent local execution. The current execution record is documented in Sections 12–14 below and must be reconciled with the live repository and local manifests before any query is rerun. The intended target remains `oulad_an8_work.source_ref`, containing the seven source CSVs with original column names and TEXT values.
 
 | Query | File | Investigation / output |
 |---|---|---|
@@ -367,7 +367,7 @@ The 2026-11-24 database preflight also verified:
 
 ## 13. AN8/Part 3 closure and branch integration gates
 
-Part 2 has been merged into `main` through PR #27 (merge commit `0697d0694d44cc543a1fa725414bd5e2dc1ab7b9`). The dedicated Part 3 branch `feat/an8-part3-semantic-cleaning` was created from that merge commit. The P3.00–P3.08 SQL diagnostic files are prepared on this branch but remain unexecuted.
+**Historical integration note:** Part 2 was merged through PR #27 and the initial Part 3 package was created from that integration point. Branch names and commit identifiers in this historical note are not current-state instructions. Subsequent Part 3 execution and evidence are recorded below; inspect the live repository, default branch, active PRs, and local manifests before resuming.
 
 
 ## 12. Latest Part 3 execution review — 2026-11-26
@@ -403,7 +403,7 @@ The candidate eligible population is defined provisionally as students registere
 
 The original Python duplicate-grain check for Result Set 2 used only four columns and omitted `deadline_timing_state`, although the SQL groups by that fifth dimension. This generated false duplicate findings. The notebook check was corrected to use the full five-column grain. The correction does not change SQL or exported source rows; rerun the local validation cell against the retained hash-verified exports before accepting the repaired result.
 
-P3.08's two score-decimal regex expressions were also corrected to use a literal decimal point. Static correction is not equivalent to PostgreSQL execution; retain the execution gate.
+P3.08's two score-decimal regex expressions were corrected to use a literal decimal point. The assessment aggregation was also corrected to separate all result rows, non-banked result rows, banked result rows, and other/unrecognized banked states. The student-level participation indicator now counts non-banked result rows only; banked transfer records are exposed separately. This remains a source-faithful diagnostic, not an approved KPI, and requires local execution validation.
 
 ### P3.10 — Non-banked negative submission-day registration order
 
@@ -414,6 +414,22 @@ The expected count is 148 cases (130 with a day below -1 and 18 with day -1), de
 P3.10 does not resolve the separate hypothesis that 1,521 students with results and a Withdrawn outcome may have submitted before withdrawing. That requires a distinct comparison between `date_submitted` and `date_unregistration`, with explicit handling of missing withdrawal dates and the meaning of the retrospective outcome.
 
 **Execution state:** P3.10 SQL is prepared and the runner now accepts two-digit IDs through P3.10. Local execution and result review are pending.
+
+
+
+### P3.10 sentinel-aware negative-day review
+
+P3.10 returns the 148 expected non-banked negative-day cases (130 below -1 and 18 equal to -1). The value -1 is explicitly classified as `SENTINEL_MINUS_ONE_NOT_COMPARABLE`; it is not compared to registration or withdrawal days as if it were a real relative date. Other negative offsets are compared with registration day. The query also returns withdrawal-order and day-distance fields, with NULL where comparison is not semantically valid.
+
+The Notebook 11 review cell now enforces the expected 148-row count and zero duplicate `(id_assessment, id_student)` keys after displaying the classification. These are strict acceptance checks, not execution evidence. P3.10 remains unexecuted locally until the owner runs its guarded cell.
+
+### P3.11 submission-versus-withdrawal review
+
+P3.11 tests the hypothesis that the 1,521 non-banked result rows which P3.09 classified as linked to students registered by the known due day and withdrawn before that day were submitted on/before or after the recorded unregistration day.
+
+Its cohort filters deliberately match P3.09: non-banked rows with a non-negative integer submission day, known due day, known registration day on/before due day, and known unregistration day before due day. Therefore the expected output is exactly 1,521 rows. Any different count or duplicate assessment-student key blocks interpretation and requires reconciliation. The query is read-only and case-level; it does not revise the retrospective Withdrawn outcome or prove the exact administrative event time.
+
+Notebook 11 includes a guarded P3.11 execution/review cell, defaulting to authorization False, with strict row-count and grain checks. P3.11 is prepared but has not been executed locally.
 
 ### Additional assessment findings from the published P3.09 evidence
 
