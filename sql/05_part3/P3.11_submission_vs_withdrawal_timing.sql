@@ -1,6 +1,6 @@
 -- [P3.11] Current assessment result timing versus withdrawal (case level)
--- Question: Among non-banked results linked to learners withdrawn before a known assessment deadline, was the recorded submission day on/before or after withdrawal?
--- Expectation: Reconcile the 1,521 P3.09 non-banked result rows classified as withdrawn before deadline; row count may differ if join/cardinality or source-state assumptions fail.
+-- Question: Among the 1,521 non-banked, non-negative dated result rows reconciled by P3.09 to learners registered by the due day and withdrawn before it, was submission on/before or after withdrawal?
+-- Expectation: Return the exact P3.09 cohort of 1,521 non-banked, non-negative dated result rows with registration_day <= due_day and unregistration_day < due_day; stop and investigate if the count differs.
 -- Grain: One row per assessment-student result; expected source-grain key (id_assessment, id_student).
 -- Source: source_ref.student_assessment, source_ref.assessments, source_ref.student_registration.
 -- Safety: READ-ONLY SELECT. No recoding or exclusion of unresolved states. The -1 sentinel is reported separately and is not compared as a literal day.
@@ -47,6 +47,51 @@ withdrawn_before_due AS (
         END AS submitted_day
     FROM source_ref.student_assessment AS sa
     WHERE BTRIM(sa.is_banked) = '0'
+      AND BTRIM(sa.date_submitted) ~ '^[0-9]+
+)
+-- 2. Retain the complete candidate cohort and classify submission/withdrawal order.
+SELECT
+    sa.id_assessment,
+    sa.id_student,
+    a.code_module,
+    a.code_presentation,
+    a.assessment_type,
+    a.due_day,
+    r.registration_day,
+    r.unregistration_day,
+    sa.date_submitted AS raw_date_submitted,
+    sa.submitted_day,
+    sa.score,
+    CASE
+        WHEN sa.submitted_day <= r.unregistration_day
+            THEN 'SUBMITTED_ON_OR_BEFORE_UNREGISTRATION'
+        ELSE 'SUBMITTED_AFTER_UNREGISTRATION'
+    END AS submission_vs_unregistration,
+    CASE
+        WHEN sa.submitted_day IS NULL OR sa.submitted_day = -1
+            THEN NULL
+        ELSE r.unregistration_day - sa.submitted_day
+    END AS days_submission_before_unregistration
+FROM withdrawn_before_due AS sa
+JOIN a
+  ON a.id_assessment = sa.id_assessment
+JOIN r
+  ON r.id_student = sa.id_student
+ AND r.code_module = a.code_module
+ AND r.code_presentation = a.code_presentation
+WHERE a.due_day IS NOT NULL
+  AND r.registration_day IS NOT NULL
+  AND r.registration_day <= a.due_day
+  AND r.unregistration_day IS NOT NULL
+  AND r.unregistration_day < a.due_day
+  AND sa.submitted_day IS NOT NULL
+ORDER BY
+    submission_vs_unregistration,
+    a.code_module,
+    a.code_presentation,
+    sa.id_assessment,
+    sa.id_student;
+
 )
 -- 2. Retain the complete candidate cohort and classify submission/withdrawal order.
 SELECT
