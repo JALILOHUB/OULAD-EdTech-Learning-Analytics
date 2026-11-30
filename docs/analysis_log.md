@@ -765,3 +765,18 @@ Reviewed the published P3.09 assessment catalogue, opportunity reconciliation, t
 For current non-banked non-negative dated results with known due days, the timing distribution is: TMA 53.98% before, 29.19% on, and 16.82% after (n=97,010); CMA 51.14% before, 1.65% on, and 47.21% after (n=69,886). These are descriptive record-level distributions, not approved KPIs. They support keeping TMA and CMA timing separate.
 
 P3.10 and the corrected P3.09 validation cell have not been executed locally. No SQL runtime, database write, data cleaning, or derived table creation is claimed.
+
+
+## 2026-11-30 — P3.10 sentinel semantics, P3.11 withdrawal timing, and P3.08 banked separation
+
+P3.10 was refined after reviewing the distinction between negative relative-day offsets and the special `date_submitted=-1` state. The -1 rows are now explicitly classified as `SENTINEL_MINUS_ONE_NOT_COMPARABLE`; no registration, withdrawal, or due-date difference is computed from that sentinel. Other negative offsets retain case-level comparisons with registration day. The output also exposes withdrawal-before-submission status, days after registration, and days before due date, with NULL where comparison is not semantically valid.
+
+Added P3.11 to test the separate hypothesis concerning the 1,521 non-banked result rows that P3.09 reconciles to learners registered on/before the due day and withdrawn before it. The P3.11 cohort deliberately matches the P3.09 filters: non-banked result, non-negative integer submission day, known due day, known registration day no later than due day, and known unregistration day before due day. The expected cohort is exactly 1,521; any count mismatch or duplicate assessment-student key blocks interpretation. It classifies recorded submission as on/before or after unregistration. This remains a diagnostic comparison, not a correction to retrospective final outcomes or proof of administrative event time.
+
+P3.08 was refined to distinguish total assessment result rows, non-banked result rows, banked transfer rows, and other/unrecognized banked-state rows. The student-level result-presence indicator now counts non-banked result rows only; banked history is separately reported and does not inflate current result presence. Score-state totals remain descriptive of all assessment result rows. P3.08 remains conditionally executable only if retained AN8.35/AN8.36 outputs do not already provide the required baseline at the correct grain and denominator.
+
+Notebook 11 now includes strict acceptance checks for 148 P3.10 rows and unique assessment-student keys, and for 1,521 P3.11 rows and unique assessment-student keys. Both execution flags default to False and both cells reuse hash-verified P3.00/P3.07 manifests. The runner accepts query IDs through P3.11.
+
+Documentation was refreshed: the Part 3 SQL README catalogue line break was repaired and P3.11 was added; the Part 3 plan marks older P3.00–P3.08 preparation statements as historical/superseded; the root README now reflects P3.09's executed evidence and P3.10/P3.11 pending local execution; Notebook 11's README entry describes the new review gates; and the progress ledger's current snapshot was updated. These repository edits are static changes only.
+
+**Execution boundary:** no P3.08, P3.10, or P3.11 SQL was executed locally in this update. No notebook cells were run locally. No database rows or schemas were modified; no `working`/`derived` objects, data-cleaning transformations, Power BI assets, or ML outputs were created. Local synchronization remains pending and must preserve the owner's existing Notebook 11 execution outputs.
