@@ -180,7 +180,7 @@ The order intentionally places P3.07 before cross-domain diagnostics. Its activi
 
 ## 6. Deliverables
 
-- Evidence-reviewed P3.00–P3.08 query outputs with execution IDs, runtimes, row counts, and interpretations.
+- Evidence-reviewed P3.00–P3.11 query outputs with execution IDs, runtimes, row counts, and interpretations; each query remains subject to its own execution and review gate.
 - A versioned semantic/transform decision register with source lineage and explicit approval state.
 - A new Python notebook, notebooks/11_an8_part3_semantic_analysis.ipynb, preserving Notebook 10 as the Part 2 record.
 - Purpose-specific derived datasets and export manifests, with no raw data committed.
@@ -352,6 +352,9 @@ The dashboard must not equate VLE activity with learning, interpret missing acti
 | P3.06 | sql/05_part3/P3.06_categorical_and_numeric_domain_audit.sql | Observed categorical tokens and numeric ranges, including VLE date and click fields |
 | P3.07 | sql/05_part3/P3.07_cross_domain_grain_and_join_validation.sql | Candidate-key duplicates, registration/profile key-set reconciliation, activity reference-match cardinality |
 | P3.08 | sql/05_part3/P3.08_educational_indicator_baseline.sql | Source-faithful educational baseline by presentation and retrospective outcome |
+| P3.09 | sql/05_part3/P3.09_assessment_opportunity_and_temporal_semantics.sql | Assessment opportunity, banked transfer, score state, and deadline reconciliation | MEDIUM |
+| P3.10 | sql/05_part3/P3.10_negative_day_registration_order.sql | Case-level registration ordering for non-banked negative submission days; -1 sentinel is not comparable | LOW–MEDIUM |
+| P3.11 | sql/05_part3/P3.11_submission_vs_withdrawal_timing.sql | Case-level submission-versus-withdrawal timing for the exact P3.09 1,521-row cohort | LOW–MEDIUM |
 
 All query files must carry Question, Expectation, Grain, Source, Safety, Runtime, and Read as headers. P3.00 is the import gate; P3.07 is the grain/join gate. Neither a prepared SQL file nor a dry-run is evidence of database query execution.
 
@@ -411,7 +414,7 @@ P3.10 is a read-only case-level follow-up over all non-banked rows with negative
 
 The expected count is 148 cases (130 with a day below -1 and 18 with day -1), derived from retained P3.05/P3.09 summaries. This is an expectation, not a verified P3.10 result. If all 148 cases are classified as registered before/on the recorded submission day, the negative values are temporally consistent with early submission relative to the presentation start; they must not be recoded solely because they are negative. Any `SUBMITTED_BEFORE_REGISTRATION` case or unknown registration date remains a separate review state.
 
-P3.10 does not resolve the separate hypothesis that 1,521 students with results and a Withdrawn outcome may have submitted before withdrawing. That requires a distinct comparison between `date_submitted` and `date_unregistration`, with explicit handling of missing withdrawal dates and the meaning of the retrospective outcome.
+P3.10 does not resolve the separate withdrawal-timing hypothesis. P3.11 has now been prepared to compare `date_submitted` with `date_unregistration` for the exact 1,521-row P3.09 cohort. Its execution and case-level review remain pending.
 
 **Execution state:** P3.10 SQL is prepared and the runner now accepts two-digit IDs through P3.10. Local execution and result review are pending.
 
