@@ -1,6 +1,6 @@
 check,observed,expected,status,interpretation
 Current SQL hash,False,False,PASS,Retained exports match the current canonical SQL.
-Result set 2 grouped grain,385,0,FAIL,Duplicate-key count at the declared result-set grain.
+Result set 2 grouped grain,0,0,PASS,Duplicate-key count at the declared result-set grain.
 Result set 3 case grain,0,0,PASS,Duplicate-key count at the declared result-set grain.
 Result set 4 grouped grain,0,0,PASS,Duplicate-key count at the declared result-set grain.
 Result set 5 assessment grain,0,0,PASS,Duplicate-key count at the declared result-set grain.
