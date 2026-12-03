@@ -1,0 +1,13 @@
+assessment_type,withdrawal_gap_band,conflict_rows,assessment_type_conflicts,share_within_type_conflicts_pct
+CMA,1-7 days,37,252,14.68
+CMA,8-30 days,103,252,40.87
+CMA,31-90 days,28,252,11.11
+CMA,>90 days,84,252,33.33
+Exam,1-7 days,1,1,100.0
+Exam,8-30 days,0,1,0.0
+Exam,31-90 days,0,1,0.0
+Exam,>90 days,0,1,0.0
+TMA,1-7 days,69,299,23.08
+TMA,8-30 days,175,299,58.53
+TMA,31-90 days,52,299,17.39
+TMA,>90 days,3,299,1.0
