@@ -35,8 +35,14 @@ activity AS (
            COUNT(numeric_clicks)::BIGINT AS parseable_click_rows,
            SUM(numeric_clicks) AS all_recorded_clicks,
            COUNT(*) FILTER (
+               WHERE relative_day < 0 AND course_length IS NOT NULL
+           )::BIGINT AS pre_course_activity_rows,
+           COUNT(*) FILTER (
                WHERE relative_day BETWEEN 0 AND course_length
            )::BIGINT AS in_course_activity_rows,
+           COUNT(*) FILTER (
+               WHERE relative_day > course_length AND course_length IS NOT NULL
+           )::BIGINT AS after_course_activity_rows,
            SUM(numeric_clicks) FILTER (
                WHERE relative_day BETWEEN 0 AND course_length
            ) AS in_course_recorded_clicks,
@@ -83,7 +89,9 @@ student_level AS (
            COALESCE(v.all_recorded_activity_rows, 0)::BIGINT AS all_recorded_activity_rows,
            COALESCE(v.parseable_click_rows, 0)::BIGINT AS parseable_click_rows,
            COALESCE(v.all_recorded_clicks, 0)::NUMERIC AS all_recorded_clicks,
+           COALESCE(v.pre_course_activity_rows, 0)::BIGINT AS pre_course_activity_rows,
            COALESCE(v.in_course_activity_rows, 0)::BIGINT AS in_course_activity_rows,
+           COALESCE(v.after_course_activity_rows, 0)::BIGINT AS after_course_activity_rows,
            COALESCE(v.in_course_recorded_clicks, 0)::NUMERIC AS in_course_recorded_clicks,
            COALESCE(v.in_course_active_days, 0)::BIGINT AS in_course_active_days,
            COALESCE(v.unclassified_temporal_rows, 0)::BIGINT AS unclassified_temporal_rows,
@@ -115,7 +123,9 @@ SELECT code_module, code_presentation, final_result,
        SUM(all_recorded_activity_rows)::BIGINT AS all_recorded_vle_rows,
        SUM(parseable_click_rows)::BIGINT AS parseable_click_rows,
        SUM(all_recorded_clicks)::NUMERIC AS all_recorded_clicks,
+       SUM(pre_course_activity_rows)::BIGINT AS pre_course_vle_rows,
        SUM(in_course_activity_rows)::BIGINT AS in_course_vle_rows,
+       SUM(after_course_activity_rows)::BIGINT AS after_course_vle_rows,
        SUM(in_course_recorded_clicks)::NUMERIC AS in_course_recorded_clicks,
        AVG(in_course_active_days)::NUMERIC(12,2) AS mean_in_course_active_days,
        SUM(unclassified_temporal_rows)::BIGINT AS unclassified_temporal_rows,
