@@ -1,7 +1,7 @@
 -- [P3.12] Withdrawal-date conflict profile and post-withdrawal activity
 -- Question: Do the 552 assessment results recorded after withdrawal represent a wider learner-presentation pattern, and is VLE activity also recorded after the withdrawal day?
 -- Expectation: Reconcile the exact P3.11 cohort of 1,521 result rows; distinguish result-row, learner-presentation, and distinct-student counts; compare conflict-only, non-conflict-only, and mixed learner-presentations; aggregate VLE activity before joining it to avoid assessment-result fan-out.
--- Grain: Result 1 = cohort status; result 2 = final_result by learner-presentation status; result 3 = post-withdrawal VLE summary by status; result 4 = post-withdrawal VLE summary by presentation/status; result 5 = pre-day-zero withdrawal counts by result and learner-presentation grain.
+-- Grain: Result 1 = cohort status; result 2 = final_result by learner-presentation status; result 3 = post-withdrawal VLE summary by status and presentation/status from one scan; result 4 = conflict composition by presentation/status at learner-presentation grain; result 5 = pre-day-zero withdrawal counts by result and learner-presentation grain.
 -- Source: source_ref.student_assessment, assessments, student_registration, student_info, student_vle.
 -- Safety: READ-ONLY SELECT. No source changes, deduplication, imputation, or learner-level exports. P3.11 filters are reproduced exactly. VLE source rows and clicks retain source-faithful R0 multiplicity; repeated student_vle keys are not deduplicated.
 -- Runtime: HIGH; includes a bounded join from the 1,521-row P3.11 cohort to source_ref.student_vle. Run alone; do not run concurrently with another full student_vle scan.
