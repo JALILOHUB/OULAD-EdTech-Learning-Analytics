@@ -109,7 +109,7 @@ Allowed transformation classes are: classification, normalization, derived featu
 
 **Design:** retain original relative day; classify PRE_COURSE, IN_COURSE, POST_COURSE, and UNKNOWN_COURSE_WINDOW; build separate course-relative and registration-relative features. Do not delete negative dates or truncate activity at unregistration.
 
-**Acceptance:** preserve source offsets; report pre-start, day-zero, in-presentation, day-L boundary, and after-boundary states separately; do not infer calendar dates without a verified presentation start-date anchor. P3.02 retained output reports 688,988 negative VLE rows, 76,643 day-zero rows, 9,889,649 positive rows, and a maximum VLE offset equal to presentation length in all 22 presentations.
+**Acceptance:** preserve source offsets; report pre-start, day-zero, in-presentation, day-L boundary, and after-boundary states separately; do not present estimated calendar dates as authoritative. A cleaning-only estimate may use the declared approximate presentation anchor in a separate derived field marked is_estimated=TRUE, with anchor_rule and rule_version; never overwrite the source offset or use the estimate for day-level external event matching. P3.02 retained output reports 688,988 negative VLE rows, 76,643 day-zero rows, 9,889,649 positive rows, and a maximum VLE offset equal to presentation length in all 22 presentations.
 
 ### P3.03 — Registration missingness and exposure
 
@@ -212,7 +212,7 @@ The order intentionally places P3.07 before cross-domain diagnostics. Its activi
 - No Power BI dashboard on unapproved metrics.
 - No prediction, model training, or ML feature-selection phase during AN8 Part 3.
 - No causal, demographic-fairness, or intervention claim based only on descriptive group differences.
-- No calendar-date conversion without an exact authoritative presentation start-date anchor.
+- No claim of an exact or authoritative calendar date and no day-level external event matching from an approximate anchor. A separately labelled estimated date may be derived for cleaning only, with is_estimated=TRUE, anchor_rule, and rule_version; it must not overwrite source offsets or become an approved reporting date without sensitivity review.
 
 ## 8. Exit criteria
 
@@ -270,12 +270,13 @@ For each module-presentation, retain the integer source offset and derive:
 
 - `relative_day`: exact source day offset.
 - `temporal_phase`: PRE_COURSE (day < 0), COURSE_START (day = 0), IN_COURSE (day > 0 and within the validated course boundary), POST_COURSE (after the validated course boundary), or UNKNOWN_BOUNDARY.
-- `calendar_date`: presentation start calendar date plus the relative-day offset, only when an exact, authoritative presentation start date is obtained.
+- `calendar_date`: reserved for a verified exact presentation start date; otherwise keep it NULL.
+- `estimated_calendar_date`: optional cleaning-only date derived from the declared approximate anchor below; always set is_estimated=TRUE and retain anchor_rule and rule_version.
 - `days_from_registration`: event relative day minus registration relative day, only when registration date is known.
 - `days_to_unregistration`: unregistration relative day minus event relative day, only when an unregistration date exists.
 - `days_to_course_end`: validated course end relative day minus event relative day, only when the course-end convention is established.
 
-Do not infer an exact start day from the presentation code alone. The calendar-date field remains NULL with an explicit reason/state until an authoritative date anchor is established. Course length in `courses.module_presentation_length` must be checked against the source definition before deciding whether the final included day is L or L-1; the existing AN5 operational window 0 through L inclusive must be treated as an established analysis convention, not silently re-described as the official calendar convention.
+Do not infer an exact start day from the presentation code alone. The authoritative calendar_date field remains NULL with an explicit reason/state until an exact source-backed anchor is established. For cleaning-only temporal normalization, use the following declared approximate first-of-month anchors in a separate estimated_calendar_date field: 2013B = 2013-02-01; 2013J = 2013-10-01; 2014B = 2014-02-01; 2014J = 2014-10-01. Set is_estimated=TRUE for every derived date and record anchor_rule and rule_version. Because the true start may occur later in the month, these estimates are biased early by up to approximately 30 days; use them only for month/season-level grouping during cleaning, not day-level joins, event matching, or claims about exact dates. A mid-month sensitivity anchor may be evaluated later. Preserve valid negative offsets below -1 and apply the estimate to them without sign changes; retain -1 as a non-comparable sentinel with estimated_calendar_date NULL. Withdrawals before day zero may be represented with the same estimate and an explicit pre-course state. Course length in `courses.module_presentation_length` must be checked against the source definition before deciding whether the final included day is L or L-1; the existing AN5 operational window 0 through L inclusive must be treated as an established analysis convention, not silently re-described as the official calendar convention.
 
 ### 9.4 Sentinel and missing-value investigation
 
