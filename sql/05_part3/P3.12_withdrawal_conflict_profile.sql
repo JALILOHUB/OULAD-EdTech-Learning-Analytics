@@ -115,7 +115,84 @@ FROM outcomes
 GROUP BY learner_presentation_status, COALESCE(final_result, 'MISSING_OR_UNMATCHED_OUTCOME')
 ORDER BY learner_presentation_status, final_result_state;
 
--- 3. Aggregate post-withdrawal VLE activity once per learner-presentation before status-level summarization.
+-- 3. One bounded VLE scan; return both status-level and presentation/status-level summaries.
+WITH a AS (
+    SELECT id_assessment, code_module, code_presentation,
+           CASE WHEN BTRIM(date) ~ '^-?[0-9]+$' THEN BTRIM(date)::INTEGER END AS due_day
+    FROM source_ref.assessments
+),
+r AS (
+    SELECT id_student, code_module, code_presentation,
+           CASE WHEN BTRIM(date_registration) ~ '^-?[0-9]+$' THEN BTRIM(date_registration)::INTEGER END AS registration_day,
+           CASE WHEN BTRIM(date_unregistration) ~ '^-?[0-9]+$' THEN BTRIM(date_unregistration)::INTEGER END AS unregistration_day
+    FROM source_ref.student_registration
+),
+base AS (
+    SELECT sa.id_assessment, sa.id_student, a.code_module, a.code_presentation,
+           CASE WHEN BTRIM(sa.date_submitted)::INTEGER <= r.unregistration_day
+                THEN 'SUBMITTED_ON_OR_BEFORE_UNREGISTRATION'
+                ELSE 'SUBMITTED_AFTER_UNREGISTRATION' END AS timing_state,
+           r.unregistration_day
+    FROM source_ref.student_assessment sa
+    JOIN a ON a.id_assessment = sa.id_assessment
+    JOIN r ON r.id_student = sa.id_student AND r.code_module = a.code_module AND r.code_presentation = a.code_presentation
+    WHERE BTRIM(sa.is_banked) = '0' AND BTRIM(sa.date_submitted) ~ '^[0-9]+$'
+      AND a.due_day IS NOT NULL AND r.registration_day IS NOT NULL AND r.registration_day <= a.due_day
+      AND r.unregistration_day IS NOT NULL AND r.unregistration_day < a.due_day
+),
+lp AS (
+    SELECT code_module, code_presentation, id_student,
+           MIN(unregistration_day)::INTEGER AS unregistration_day,
+           CASE
+             WHEN BOOL_OR(timing_state = 'SUBMITTED_AFTER_UNREGISTRATION')
+              AND BOOL_OR(timing_state = 'SUBMITTED_ON_OR_BEFORE_UNREGISTRATION') THEN 'MIXED'
+             WHEN BOOL_OR(timing_state = 'SUBMITTED_AFTER_UNREGISTRATION') THEN 'CONFLICT_ONLY'
+             ELSE 'NONCONFLICT_ONLY'
+           END AS learner_presentation_status
+    FROM base
+    GROUP BY code_module, code_presentation, id_student
+),
+activity_after AS (
+    SELECT lp.code_module, lp.code_presentation, lp.id_student,
+           COUNT(*)::BIGINT AS activity_rows_after_withdrawal,
+           COUNT(*) FILTER (WHERE BTRIM(sv.sum_click) ~ '^[0-9]+$')::BIGINT AS parseable_click_rows_after_withdrawal,
+           SUM(CASE WHEN BTRIM(sv.sum_click) ~ '^[0-9]+$' THEN BTRIM(sv.sum_click)::BIGINT END)::BIGINT AS recorded_clicks_after_withdrawal,
+           COUNT(DISTINCT BTRIM(sv.date)::INTEGER)::BIGINT AS active_days_after_withdrawal
+    FROM lp
+    JOIN source_ref.student_vle sv
+      ON sv.id_student = lp.id_student
+     AND sv.code_module = lp.code_module
+     AND sv.code_presentation = lp.code_presentation
+    WHERE BTRIM(sv.date) ~ '^-?[0-9]+$'
+      AND BTRIM(sv.date)::INTEGER > lp.unregistration_day
+    GROUP BY lp.code_module, lp.code_presentation, lp.id_student
+),
+joined AS (
+    SELECT lp.code_module, lp.code_presentation, lp.learner_presentation_status, lp.id_student,
+           COALESCE(aa.activity_rows_after_withdrawal, 0)::BIGINT AS activity_rows_after_withdrawal,
+           COALESCE(aa.parseable_click_rows_after_withdrawal, 0)::BIGINT AS parseable_click_rows_after_withdrawal,
+           COALESCE(aa.recorded_clicks_after_withdrawal, 0)::BIGINT AS recorded_clicks_after_withdrawal,
+           COALESCE(aa.active_days_after_withdrawal, 0)::BIGINT AS active_days_after_withdrawal
+    FROM lp LEFT JOIN activity_after aa
+      ON aa.id_student = lp.id_student AND aa.code_module = lp.code_module AND aa.code_presentation = lp.code_presentation
+)
+SELECT CASE WHEN GROUPING(code_module) = 1 THEN 'STATUS' ELSE 'PRESENTATION_STATUS' END AS aggregation_level,
+       code_module, code_presentation, learner_presentation_status,
+       COUNT(*)::BIGINT AS learner_presentations,
+       COUNT(DISTINCT id_student)::BIGINT AS distinct_students,
+       COUNT(*) FILTER (WHERE activity_rows_after_withdrawal > 0)::BIGINT AS presentations_with_post_withdrawal_activity,
+       SUM(activity_rows_after_withdrawal)::BIGINT AS activity_rows_after_withdrawal,
+       SUM(parseable_click_rows_after_withdrawal)::BIGINT AS parseable_click_rows_after_withdrawal,
+       SUM(recorded_clicks_after_withdrawal)::BIGINT AS recorded_clicks_after_withdrawal,
+       SUM(active_days_after_withdrawal)::BIGINT AS learner_presentation_active_days_after_withdrawal
+FROM joined
+GROUP BY GROUPING SETS (
+    (learner_presentation_status),
+    (code_module, code_presentation, learner_presentation_status)
+)
+ORDER BY aggregation_level, code_module, code_presentation, learner_presentation_status;
+
+-- 4. Conflict and non-conflict composition by presentation at learner-presentation grain (no VLE scan).
 WITH a AS (
     SELECT id_assessment, code_module, code_presentation,
            CASE WHEN BTRIM(date) ~ '^-?[0-9]+$' THEN BTRIM(date)::INTEGER END AS due_day
@@ -141,7 +218,9 @@ base AS (
 ),
 lp AS (
     SELECT code_module, code_presentation, id_student,
-           MIN(unregistration_day)::INTEGER AS unregistration_day,
+           COUNT(*)::BIGINT AS p311_result_rows,
+           COUNT(*) FILTER (WHERE timing_state = 'SUBMITTED_AFTER_UNREGISTRATION')::BIGINT AS conflict_result_rows,
+           COUNT(*) FILTER (WHERE timing_state = 'SUBMITTED_ON_OR_BEFORE_UNREGISTRATION')::BIGINT AS nonconflict_result_rows,
            CASE
              WHEN BOOL_OR(timing_state = 'SUBMITTED_AFTER_UNREGISTRATION')
               AND BOOL_OR(timing_state = 'SUBMITTED_ON_OR_BEFORE_UNREGISTRATION') THEN 'MIXED'
@@ -150,98 +229,16 @@ lp AS (
            END AS learner_presentation_status
     FROM base
     GROUP BY code_module, code_presentation, id_student
-),
-activity_after AS (
-    SELECT lp.code_module, lp.code_presentation, lp.id_student,
-           COUNT(*)::BIGINT AS activity_rows_after_withdrawal,
-           COUNT(*) FILTER (WHERE BTRIM(sv.sum_click) ~ '^[0-9]+$')::BIGINT AS parseable_click_rows_after_withdrawal,
-           SUM(CASE WHEN BTRIM(sv.sum_click) ~ '^[0-9]+$' THEN BTRIM(sv.sum_click)::BIGINT END)::BIGINT AS recorded_clicks_after_withdrawal,
-           COUNT(DISTINCT CASE WHEN BTRIM(sv.date) ~ '^-?[0-9]+$' THEN BTRIM(sv.date)::INTEGER END)::BIGINT AS active_days_after_withdrawal
-    FROM lp
-    JOIN source_ref.student_vle sv
-      ON sv.id_student = lp.id_student
-     AND sv.code_module = lp.code_module
-     AND sv.code_presentation = lp.code_presentation
-    WHERE BTRIM(sv.date) ~ '^-?[0-9]+$'
-      AND BTRIM(sv.date)::INTEGER > lp.unregistration_day
-    GROUP BY lp.code_module, lp.code_presentation, lp.id_student
-),
-joined AS (
-    SELECT lp.learner_presentation_status, lp.id_student,
-           COALESCE(aa.activity_rows_after_withdrawal, 0)::BIGINT AS activity_rows_after_withdrawal,
-           COALESCE(aa.parseable_click_rows_after_withdrawal, 0)::BIGINT AS parseable_click_rows_after_withdrawal,
-           COALESCE(aa.recorded_clicks_after_withdrawal, 0)::BIGINT AS recorded_clicks_after_withdrawal,
-           COALESCE(aa.active_days_after_withdrawal, 0)::BIGINT AS active_days_after_withdrawal
-    FROM lp LEFT JOIN activity_after aa
-      ON aa.id_student = lp.id_student AND aa.code_module = lp.code_module AND aa.code_presentation = lp.code_presentation
 )
-SELECT learner_presentation_status,
+SELECT code_module, code_presentation, learner_presentation_status,
        COUNT(*)::BIGINT AS learner_presentations,
        COUNT(DISTINCT id_student)::BIGINT AS distinct_students,
-       COUNT(*) FILTER (WHERE activity_rows_after_withdrawal > 0)::BIGINT AS presentations_with_post_withdrawal_activity,
-       SUM(activity_rows_after_withdrawal)::BIGINT AS activity_rows_after_withdrawal,
-       SUM(parseable_click_rows_after_withdrawal)::BIGINT AS parseable_click_rows_after_withdrawal,
-       SUM(recorded_clicks_after_withdrawal)::BIGINT AS recorded_clicks_after_withdrawal,
-       SUM(active_days_after_withdrawal)::BIGINT AS learner_presentation_active_days_after_withdrawal
-FROM joined
-GROUP BY learner_presentation_status
-ORDER BY learner_presentation_status;
-
--- 4. Presentation-level concentration; all values remain aggregate and retain source R0 activity multiplicity.
-WITH a AS (
-    SELECT id_assessment, code_module, code_presentation,
-           CASE WHEN BTRIM(date) ~ '^-?[0-9]+$' THEN BTRIM(date)::INTEGER END AS due_day
-    FROM source_ref.assessments
-),
-r AS (
-    SELECT id_student, code_module, code_presentation,
-           CASE WHEN BTRIM(date_registration) ~ '^-?[0-9]+$' THEN BTRIM(date_registration)::INTEGER END AS registration_day,
-           CASE WHEN BTRIM(date_unregistration) ~ '^-?[0-9]+$' THEN BTRIM(date_unregistration)::INTEGER END AS unregistration_day
-    FROM source_ref.student_registration
-),
-base AS (
-    SELECT sa.id_assessment, sa.id_student, a.code_module, a.code_presentation,
-           CASE WHEN BTRIM(sa.date_submitted)::INTEGER <= r.unregistration_day
-                THEN 'SUBMITTED_ON_OR_BEFORE_UNREGISTRATION'
-                ELSE 'SUBMITTED_AFTER_UNREGISTRATION' END AS timing_state
-    FROM source_ref.student_assessment sa
-    JOIN a ON a.id_assessment = sa.id_assessment
-    JOIN r ON r.id_student = sa.id_student AND r.code_module = a.code_module AND r.code_presentation = a.code_presentation
-    WHERE BTRIM(sa.is_banked) = '0' AND BTRIM(sa.date_submitted) ~ '^[0-9]+$'
-      AND a.due_day IS NOT NULL AND r.registration_day IS NOT NULL AND r.registration_day <= a.due_day
-      AND r.unregistration_day IS NOT NULL AND r.unregistration_day < a.due_day
-),
-lp AS (
-    SELECT code_module, code_presentation, id_student, MIN(unregistration_day)::INTEGER AS unregistration_day,
-           CASE
-             WHEN BOOL_OR(timing_state = 'SUBMITTED_AFTER_UNREGISTRATION')
-              AND BOOL_OR(timing_state = 'SUBMITTED_ON_OR_BEFORE_UNREGISTRATION') THEN 'MIXED'
-             WHEN BOOL_OR(timing_state = 'SUBMITTED_AFTER_UNREGISTRATION') THEN 'CONFLICT_ONLY'
-             ELSE 'NONCONFLICT_ONLY'
-           END AS learner_presentation_status
-    FROM base
-    GROUP BY code_module, code_presentation, id_student
-),
-activity_after AS (
-    SELECT lp.code_module, lp.code_presentation, lp.id_student,
-           COUNT(*)::BIGINT AS activity_rows_after_withdrawal,
-           SUM(CASE WHEN BTRIM(sv.sum_click) ~ '^[0-9]+$' THEN BTRIM(sv.sum_click)::BIGINT END)::BIGINT AS clicks_after_withdrawal,
-           COUNT(DISTINCT BTRIM(sv.date)::INTEGER)::BIGINT AS active_days_after_withdrawal
-    FROM lp JOIN source_ref.student_vle sv
-      ON sv.id_student = lp.id_student AND sv.code_module = lp.code_module AND sv.code_presentation = lp.code_presentation
-    WHERE BTRIM(sv.date) ~ '^-?[0-9]+$' AND BTRIM(sv.date)::INTEGER > lp.unregistration_day
-    GROUP BY lp.code_module, lp.code_presentation, lp.id_student
-)
-SELECT lp.code_module, lp.code_presentation, lp.learner_presentation_status,
-       COUNT(*)::BIGINT AS learner_presentations,
-       COUNT(*) FILTER (WHERE aa.id_student IS NOT NULL)::BIGINT AS presentations_with_post_withdrawal_activity,
-       COALESCE(SUM(aa.activity_rows_after_withdrawal), 0)::BIGINT AS activity_rows_after_withdrawal,
-       COALESCE(SUM(aa.clicks_after_withdrawal), 0)::BIGINT AS recorded_clicks_after_withdrawal,
-       COALESCE(SUM(aa.active_days_after_withdrawal), 0)::BIGINT AS learner_presentation_active_days_after_withdrawal
-FROM lp LEFT JOIN activity_after aa
-  ON aa.id_student = lp.id_student AND aa.code_module = lp.code_module AND aa.code_presentation = lp.code_presentation
-GROUP BY lp.code_module, lp.code_presentation, lp.learner_presentation_status
-ORDER BY lp.code_module, lp.code_presentation, lp.learner_presentation_status;
+       SUM(p311_result_rows)::BIGINT AS p311_result_rows,
+       SUM(conflict_result_rows)::BIGINT AS conflict_result_rows,
+       SUM(nonconflict_result_rows)::BIGINT AS nonconflict_result_rows
+FROM lp
+GROUP BY code_module, code_presentation, learner_presentation_status
+ORDER BY code_module, code_presentation, learner_presentation_status;
 
 -- 5. Withdrawals recorded before presentation day zero, with both result-row and learner-presentation denominators.
 WITH a AS (
