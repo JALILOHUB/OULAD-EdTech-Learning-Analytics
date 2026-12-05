@@ -442,7 +442,7 @@ P3.10 does not resolve the separate withdrawal-timing hypothesis. P3.11 has now 
 
 P3.10 returns the 148 expected non-banked negative-day cases (130 below -1 and 18 equal to -1). The value -1 is explicitly classified as `SENTINEL_MINUS_ONE_NOT_COMPARABLE`; it is not compared to registration or withdrawal days as if it were a real relative date. Other negative offsets are compared with registration day. The query also returns withdrawal-order and day-distance fields, with NULL where comparison is not semantically valid.
 
-The Notebook 11 review cell now enforces the expected 148-row count and zero duplicate `(id_assessment, id_student)` keys after displaying the classification. These are strict acceptance checks, not execution evidence. P3.10 remains unexecuted locally until the owner runs its guarded cell.
+The Notebook 11 review cell enforced the expected 148-row count and zero duplicate `(id_assessment, id_student)` keys. P3.10 execution evidence and aggregate reconciliation are published under `reports/evidence/AN8_P3_10_11/`.
 
 ### P3.11 submission-versus-withdrawal review
 
@@ -450,7 +450,7 @@ P3.11 tests the hypothesis that the 1,521 non-banked result rows which P3.09 cla
 
 Its cohort filters deliberately match P3.09: non-banked rows with a non-negative integer submission day, known due day, known registration day on/before due day, and known unregistration day before due day. Therefore the expected output is exactly 1,521 rows. Any different count or duplicate assessment-student key blocks interpretation and requires reconciliation. The query is read-only and case-level; it does not revise the retrospective Withdrawn outcome or prove the exact administrative event time.
 
-Notebook 11 includes a guarded P3.11 execution/review cell, defaulting to authorization False, with strict row-count and grain checks. P3.11 is prepared but has not been executed locally.
+Notebook 11 includes a guarded P3.11 execution/review cell with authorization defaulting to False and strict row-count/grain checks. P3.11 has been executed; its aggregate timing, presentation, gap-band, score-state, and validation evidence is published under `reports/evidence/AN8_P3_10_11/`.
 
 ### Additional assessment findings from the published P3.09 evidence
 
