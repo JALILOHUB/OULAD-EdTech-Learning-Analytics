@@ -24,6 +24,8 @@ The P3 diagnostic SQL is read-only. Do not run these files against oulad_analyti
 | P3.09 | P3.09_assessment_opportunity_and_temporal_semantics.sql | Assessment transfer states, negative submission dates, deadline timing, and candidate eligible denominators | MEDIUM |
 | P3.10 | P3.10_negative_day_registration_order.sql | Case-level registration ordering for non-banked negative days; -1 retained as a non-comparable sentinel | LOW–MEDIUM |
 | P3.11 | P3.11_submission_vs_withdrawal_timing.sql | Case-level submission-versus-withdrawal timing for the exact P3.09 cohort of 1,521 result rows | LOW–MEDIUM |
+| P3.12 | P3.12_withdrawal_conflict_profile.sql | Reconcile 552 temporal conflicts at result, learner-presentation, and distinct-student grains; profile post-withdrawal VLE activity | HIGH |
+| P3.13 | P3.13_assessment_score_state_scenarios.sql | Per-assessment eligible opportunities, score states, threshold-40 scenarios, and 18 non-banked -1 cases | MEDIUM |
 
 ## Required operating rules
 
