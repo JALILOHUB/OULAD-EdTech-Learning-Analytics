@@ -77,11 +77,30 @@ assessment_summary AS (
     FROM joined
     GROUP BY id_assessment, code_module, code_presentation, assessment_type, due_day
 )
-SELECT *,
-       ROUND(100.0 * nonbanked_score_ge_40_rows / NULLIF(nonbanked_valid_numeric_score_rows, 0), 2) AS score_ge_40_pct_all_valid_nonbanked_scores,
-       ROUND(100.0 * dated_score_ge_40_rows / NULLIF(dated_valid_score_rows, 0), 2) AS score_ge_40_pct_nonnegative_dated_valid_scores
-FROM assessment_summary
-ORDER BY code_module, code_presentation, assessment_type, id_assessment;
+SELECT a.id_assessment, a.code_module, a.code_presentation, a.assessment_type, a.due_day,
+       COALESCE(s.eligible_opportunities, 0)::BIGINT AS eligible_opportunities,
+       COALESCE(s.any_result_rows, 0)::BIGINT AS any_result_rows,
+       COALESCE(s.banked_transfer_rows, 0)::BIGINT AS banked_transfer_rows,
+       COALESCE(s.opportunities_with_no_result_row, 0)::BIGINT AS opportunities_with_no_result_row,
+       COALESCE(s.nonbanked_result_rows, 0)::BIGINT AS nonbanked_result_rows,
+       COALESCE(s.no_nonbanked_result_opportunities, 0)::BIGINT AS no_nonbanked_result_opportunities,
+       COALESCE(s.nonbanked_missing_score_rows, 0)::BIGINT AS nonbanked_missing_score_rows,
+       COALESCE(s.nonbanked_observed_zero_rows, 0)::BIGINT AS nonbanked_observed_zero_rows,
+       COALESCE(s.nonbanked_valid_numeric_score_rows, 0)::BIGINT AS nonbanked_valid_numeric_score_rows,
+       COALESCE(s.nonbanked_score_ge_40_rows, 0)::BIGINT AS nonbanked_score_ge_40_rows,
+       COALESCE(s.nonbanked_score_lt_40_rows, 0)::BIGINT AS nonbanked_score_lt_40_rows,
+       COALESCE(s.nonbanked_minus_one_rows, 0)::BIGINT AS nonbanked_minus_one_rows,
+       COALESCE(s.nonbanked_other_negative_day_rows, 0)::BIGINT AS nonbanked_other_negative_day_rows,
+       COALESCE(s.nonbanked_nonnegative_dated_rows, 0)::BIGINT AS nonbanked_nonnegative_dated_rows,
+       COALESCE(s.dated_valid_score_rows, 0)::BIGINT AS dated_valid_score_rows,
+       COALESCE(s.dated_score_ge_40_rows, 0)::BIGINT AS dated_score_ge_40_rows,
+       COALESCE(s.dated_score_lt_40_rows, 0)::BIGINT AS dated_score_lt_40_rows,
+       ROUND(100.0 * s.nonbanked_score_ge_40_rows / NULLIF(s.nonbanked_valid_numeric_score_rows, 0), 2) AS score_ge_40_pct_all_valid_nonbanked_scores,
+       ROUND(100.0 * s.dated_score_ge_40_rows / NULLIF(s.dated_valid_score_rows, 0), 2) AS score_ge_40_pct_nonnegative_dated_valid_scores
+FROM a
+LEFT JOIN assessment_summary s USING (id_assessment)
+WHERE a.due_day IS NOT NULL
+ORDER BY a.code_module, a.code_presentation, a.assessment_type, a.id_assessment;
 
 -- 2. Presentation/type roll-up; sums are assessment opportunities, not unique people.
 WITH assessment_rows AS (
@@ -139,22 +158,24 @@ per_assessment AS (
            COUNT(*) FILTER (WHERE result_student_id IS NOT NULL AND banked_flag = '0' AND submission_day_state = 'SENTINEL_MINUS_ONE')::BIGINT AS minus_one_rows
     FROM j GROUP BY id_assessment, code_module, code_presentation, assessment_type
 )
-SELECT code_module, code_presentation, assessment_type,
+SELECT a.code_module, a.code_presentation, a.assessment_type,
        COUNT(*)::BIGINT AS known_due_assessments,
-       SUM(eligible_opportunities)::BIGINT AS assessment_opportunities,
-       SUM(any_result_rows)::BIGINT AS result_rows_within_eligible_population,
-       SUM(banked_transfer_rows)::BIGINT AS banked_transfer_rows,
-       SUM(nonbanked_result_rows)::BIGINT AS nonbanked_result_rows,
-       SUM(eligible_opportunities - nonbanked_result_rows)::BIGINT AS opportunities_without_nonbanked_result,
-       SUM(missing_score_rows)::BIGINT AS missing_score_rows,
-       SUM(observed_zero_rows)::BIGINT AS observed_zero_rows,
-       SUM(valid_score_rows)::BIGINT AS valid_nonbanked_score_rows,
-       SUM(score_ge_40_rows)::BIGINT AS score_ge_40_rows,
-       SUM(minus_one_rows)::BIGINT AS nonbanked_minus_one_rows,
-       ROUND(100.0 * SUM(score_ge_40_rows) / NULLIF(SUM(valid_score_rows),0),2) AS score_ge_40_pct_valid_nonbanked_scores
-FROM per_assessment
-GROUP BY code_module, code_presentation, assessment_type
-ORDER BY code_module, code_presentation, assessment_type;
+       SUM(COALESCE(p.eligible_opportunities, 0))::BIGINT AS assessment_opportunities,
+       SUM(COALESCE(p.any_result_rows, 0))::BIGINT AS result_rows_within_eligible_population,
+       SUM(COALESCE(p.banked_transfer_rows, 0))::BIGINT AS banked_transfer_rows,
+       SUM(COALESCE(p.nonbanked_result_rows, 0))::BIGINT AS nonbanked_result_rows,
+       SUM(COALESCE(p.eligible_opportunities - p.nonbanked_result_rows, 0))::BIGINT AS opportunities_without_nonbanked_result,
+       SUM(COALESCE(p.missing_score_rows, 0))::BIGINT AS missing_score_rows,
+       SUM(COALESCE(p.observed_zero_rows, 0))::BIGINT AS observed_zero_rows,
+       SUM(COALESCE(p.valid_score_rows, 0))::BIGINT AS valid_nonbanked_score_rows,
+       SUM(COALESCE(p.score_ge_40_rows, 0))::BIGINT AS score_ge_40_rows,
+       SUM(COALESCE(p.minus_one_rows, 0))::BIGINT AS nonbanked_minus_one_rows,
+       ROUND(100.0 * SUM(COALESCE(p.score_ge_40_rows, 0)) / NULLIF(SUM(COALESCE(p.valid_score_rows, 0)),0),2) AS score_ge_40_pct_valid_nonbanked_scores
+FROM assessment_rows a
+LEFT JOIN per_assessment p USING (id_assessment)
+WHERE a.due_day IS NOT NULL
+GROUP BY a.code_module, a.code_presentation, a.assessment_type
+ORDER BY a.code_module, a.code_presentation, a.assessment_type;
 
 -- 3. Profile the 18 non-banked -1 sentinel records without exposing learner identifiers.
 WITH a AS (
