@@ -1,11 +1,11 @@
 -- [P3.08] Educational indicator baseline for AN9 comparison
 -- Question: What do source-faithful platform activity and assessment participation look like by module-presentation and retrospective outcome?
--- Expectation: Registered student-presentations remain the denominator; whole-source and 0..L activity, submission records, and score states remain distinct.
+-- Expectation: Registered student-presentations remain the denominator; whole-source and 0..L activity, non-banked result rows, banked transfer rows, and score states remain distinct.
 -- Grain: One row per module-presentation and retrospective final_result, including an explicit missing-outcome group if present.
 -- Source: source_ref.student_registration, student_info, courses, student_vle, student_assessment, assessments.
 -- Safety: READ-ONLY SELECT. No composite engagement score, causal interpretation, early-warning claim, or source correction.
 -- Runtime: HIGH; aggregates student_vle and assessment submissions. Run alone after P3.07 join checks.
--- Read as: VLE activity is recorded platform interaction, not direct learning. final_result is retrospective. This is the source-faithful AN9-A baseline; later comparisons must hold grain, cohort, denominator, time window, and definitions constant.
+-- Read as: VLE activity is recorded platform interaction, not direct learning. final_result is retrospective. The current result-presence indicator uses non-banked rows only; banked transfer rows are reported separately and are not counted as current submissions. Score-state totals remain descriptive of all result rows. This is the source-faithful AN9-A baseline; later comparisons must hold grain, cohort, denominator, time window, and definitions constant.
 
 -- 1. Preserve the registration cohort and attach outcome/course context.
 WITH cohort AS (
@@ -35,8 +35,14 @@ activity AS (
            COUNT(numeric_clicks)::BIGINT AS parseable_click_rows,
            SUM(numeric_clicks) AS all_recorded_clicks,
            COUNT(*) FILTER (
+               WHERE relative_day < 0 AND course_length IS NOT NULL
+           )::BIGINT AS pre_course_activity_rows,
+           COUNT(*) FILTER (
                WHERE relative_day BETWEEN 0 AND course_length
            )::BIGINT AS in_course_activity_rows,
+           COUNT(*) FILTER (
+               WHERE relative_day > course_length AND course_length IS NOT NULL
+           )::BIGINT AS after_course_activity_rows,
            SUM(numeric_clicks) FILTER (
                WHERE relative_day BETWEEN 0 AND course_length
            ) AS in_course_recorded_clicks,
@@ -51,16 +57,24 @@ activity AS (
 ),
 assessment AS (
     SELECT a.code_module, a.code_presentation, sa.id_student,
-           COUNT(*)::BIGINT AS submitted_assessment_records,
+           COUNT(*)::BIGINT AS assessment_result_records,
+           COUNT(*) FILTER (WHERE BTRIM(sa.is_banked) = '0')::BIGINT
+               AS nonbanked_assessment_result_records,
+           COUNT(*) FILTER (WHERE BTRIM(sa.is_banked) = '1')::BIGINT
+               AS banked_assessment_result_records,
+           COUNT(*) FILTER (
+               WHERE BTRIM(sa.is_banked) NOT IN ('0', '1')
+                  OR sa.is_banked IS NULL
+           )::BIGINT AS other_banked_state_records,
            COUNT(*) FILTER (
                WHERE sa.score IS NULL OR BTRIM(sa.score) IN ('', '?')
            )::BIGINT AS null_or_missing_score_records,
            COUNT(*) FILTER (
-               WHERE BTRIM(sa.score) ~ '^-?[0-9]+(\\.[0-9]+)?$'
+               WHERE BTRIM(sa.score) ~ '^-?[0-9]+(\.[0-9]+)?$'
                  AND BTRIM(sa.score)::NUMERIC = 0
            )::BIGINT AS observed_zero_score_records,
            COUNT(*) FILTER (
-               WHERE BTRIM(sa.score) ~ '^-?[0-9]+(\\.[0-9]+)?$'
+               WHERE BTRIM(sa.score) ~ '^-?[0-9]+(\.[0-9]+)?$'
                  AND BTRIM(sa.score)::NUMERIC <> 0
            )::BIGINT AS nonzero_score_records,
            COUNT(*) FILTER (WHERE BTRIM(sa.date_submitted) = '-1')::BIGINT
@@ -75,11 +89,16 @@ student_level AS (
            COALESCE(v.all_recorded_activity_rows, 0)::BIGINT AS all_recorded_activity_rows,
            COALESCE(v.parseable_click_rows, 0)::BIGINT AS parseable_click_rows,
            COALESCE(v.all_recorded_clicks, 0)::NUMERIC AS all_recorded_clicks,
+           COALESCE(v.pre_course_activity_rows, 0)::BIGINT AS pre_course_activity_rows,
            COALESCE(v.in_course_activity_rows, 0)::BIGINT AS in_course_activity_rows,
+           COALESCE(v.after_course_activity_rows, 0)::BIGINT AS after_course_activity_rows,
            COALESCE(v.in_course_recorded_clicks, 0)::NUMERIC AS in_course_recorded_clicks,
            COALESCE(v.in_course_active_days, 0)::BIGINT AS in_course_active_days,
            COALESCE(v.unclassified_temporal_rows, 0)::BIGINT AS unclassified_temporal_rows,
-           COALESCE(a.submitted_assessment_records, 0)::BIGINT AS submitted_assessment_records,
+           COALESCE(a.assessment_result_records, 0)::BIGINT AS assessment_result_records,
+           COALESCE(a.nonbanked_assessment_result_records, 0)::BIGINT AS nonbanked_assessment_result_records,
+           COALESCE(a.banked_assessment_result_records, 0)::BIGINT AS banked_assessment_result_records,
+           COALESCE(a.other_banked_state_records, 0)::BIGINT AS other_banked_state_records,
            COALESCE(a.null_or_missing_score_records, 0)::BIGINT AS null_or_missing_score_records,
            COALESCE(a.observed_zero_score_records, 0)::BIGINT AS observed_zero_score_records,
            COALESCE(a.nonzero_score_records, 0)::BIGINT AS nonzero_score_records,
@@ -97,16 +116,23 @@ SELECT code_module, code_presentation, final_result,
            AS with_any_recorded_vle_activity,
        COUNT(*) FILTER (WHERE in_course_activity_rows > 0)::BIGINT
            AS with_in_course_vle_activity,
-       COUNT(*) FILTER (WHERE submitted_assessment_records > 0)::BIGINT
-           AS with_assessment_submission_record,
+       COUNT(*) FILTER (WHERE nonbanked_assessment_result_records > 0)::BIGINT
+           AS with_nonbanked_assessment_result_record,
+       COUNT(*) FILTER (WHERE banked_assessment_result_records > 0)::BIGINT
+           AS with_banked_assessment_result_record,
        SUM(all_recorded_activity_rows)::BIGINT AS all_recorded_vle_rows,
        SUM(parseable_click_rows)::BIGINT AS parseable_click_rows,
        SUM(all_recorded_clicks)::NUMERIC AS all_recorded_clicks,
+       SUM(pre_course_activity_rows)::BIGINT AS pre_course_vle_rows,
        SUM(in_course_activity_rows)::BIGINT AS in_course_vle_rows,
+       SUM(after_course_activity_rows)::BIGINT AS after_course_vle_rows,
        SUM(in_course_recorded_clicks)::NUMERIC AS in_course_recorded_clicks,
        AVG(in_course_active_days)::NUMERIC(12,2) AS mean_in_course_active_days,
        SUM(unclassified_temporal_rows)::BIGINT AS unclassified_temporal_rows,
-       SUM(submitted_assessment_records)::BIGINT AS assessment_submission_records,
+       SUM(assessment_result_records)::BIGINT AS assessment_result_records,
+       SUM(nonbanked_assessment_result_records)::BIGINT AS nonbanked_assessment_result_records,
+       SUM(banked_assessment_result_records)::BIGINT AS banked_assessment_result_records,
+       SUM(other_banked_state_records)::BIGINT AS other_banked_state_records,
        SUM(null_or_missing_score_records)::BIGINT AS null_or_missing_score_records,
        SUM(observed_zero_score_records)::BIGINT AS observed_zero_score_records,
        SUM(nonzero_score_records)::BIGINT AS nonzero_score_records,

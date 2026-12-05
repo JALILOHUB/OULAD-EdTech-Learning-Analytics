@@ -1,0 +1,20 @@
+check,observed,expected,status,interpretation
+P3.10 current SQL hash,False,False,PASS,Hash-aware retained export.
+P3.11 current SQL hash,False,False,PASS,Hash-aware retained export.
+P3.10 rows,148,148,PASS,Expected assessment-learner cases.
+P3.10 duplicate keys,0,0,PASS,Unique assessment-learner grain.
+P3.10 comparable cases,130,130,PASS,Comparable negative relative days.
+P3.10 sentinel cases,18,18,PASS,Minus-one is not an actual submission day.
+P3.10 registration summary reconciles,148,148,PASS,Overall registration-order states partition all P3.10 records.
+P3.10 sentinel presentation groups reconcile,18,18,PASS,Presentation groups partition all non-comparable sentinel cases.
+P3.10 sentinel by type,"{'CMA': 11, 'TMA': 7}","{'CMA': 11, 'TMA': 7}",PASS,No Exam sentinel cases.
+P3.11 timing summary reconciles,1521,1521,PASS,Overall timing states partition all P3.11 records.
+P3.11 rows,1521,1521,PASS,Expected assessment-result rows.
+P3.11 duplicate keys,0,0,PASS,Unique assessment-learner grain.
+P3.11 on/before withdrawal,969,969,PASS,Recorded timing classification.
+P3.11 after withdrawal,552,552,PASS,"Temporal conflict flag, not a causal explanation."
+P3.11 positive gaps,True,True,PASS,Positive relative-day gap.
+P3.11 gap bands reconcile,552,552,PASS,Gap bands partition all conflicts.
+P3.11 score states reconcile,1521,1521,PASS,Score states partition all result rows.
+P3.11 presentation conflicts reconcile,552,552,PASS,Presentation counts partition all conflicts.
+P3.11 conflict counts by type,"{'CMA': 252, 'Exam': 1, 'TMA': 299}","{'CMA': 252, 'Exam': 1, 'TMA': 299}",PASS,Exam has one record only; do not generalize.

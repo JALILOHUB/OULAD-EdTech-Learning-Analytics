@@ -1,6 +1,6 @@
 # Part 3 — Source Semantics and Controlled Cleaning
 
-**Status:** P3.00–P3.08 are prepared SELECT-only diagnostics. On 2026-11-26, the owner created `oulad_an8_work`, verified the schemas/tables, and committed the seven-file source import. P3 SQL execution remains pending. Use Notebook 11 as the primary auditable execution interface.
+**Status:** P3.00–P3.13 are read-only diagnostic queries. P3.00/P3.07 structural gates, P3.08, P3.09, P3.10, and P3.11 have owner-returned execution evidence and published aggregate outputs where applicable. P3.12 and P3.13 are prepared and await local execution. Use Notebook 11 as the primary auditable execution interface.
 
 ## Execution contract
 
@@ -21,6 +21,11 @@ The P3 diagnostic SQL is read-only. Do not run these files against oulad_analyti
 | P3.06 | P3.06_categorical_and_numeric_domain_audit.sql | Category tokens/domains and numeric ranges, including VLE day/click fields | HIGH |
 | P3.07 | P3.07_cross_domain_grain_and_join_validation.sql | Candidate-key uniqueness, cohort reconciliation, and activity reference-match cardinality | HIGH |
 | P3.08 | P3.08_educational_indicator_baseline.sql | Source-faithful educational indicator baseline by presentation/outcome | HIGH |
+| P3.09 | P3.09_assessment_opportunity_and_temporal_semantics.sql | Assessment transfer states, negative submission dates, deadline timing, and candidate eligible denominators | MEDIUM |
+| P3.10 | P3.10_negative_day_registration_order.sql | Case-level registration ordering for non-banked negative days; -1 retained as a non-comparable sentinel | LOW–MEDIUM |
+| P3.11 | P3.11_submission_vs_withdrawal_timing.sql | Case-level submission-versus-withdrawal timing for the exact P3.09 cohort of 1,521 result rows | LOW–MEDIUM |
+| P3.12 | P3.12_withdrawal_conflict_profile.sql | Reconcile 552 temporal conflicts at result, learner-presentation, and distinct-student grains; profile post-withdrawal VLE activity | HIGH |
+| P3.13 | P3.13_assessment_score_state_scenarios.sql | Per-assessment eligible opportunities, score states, threshold-40 scenarios, and 18 non-banked -1 cases | MEDIUM |
 
 ## Required operating rules
 
@@ -48,16 +53,29 @@ The owner verified the eight-file SHA-256 comparison and backup-manifest checks 
 
 ## Notebook-led setup and execution sequence
 
-1. Synchronize `feat/an8-part3-semantic-cleaning` locally and open `notebooks/11_an8_part3_semantic_analysis.ipynb` in JupyterLab.
+1. Synchronize `feat/an8-part3-diagnostic-interpretation` locally and open `notebooks/11_an8_part3_semantic_analysis.ipynb` in JupyterLab.
 2. Run the notebook's guarded setup cell. It checks for `oulad_an8_work`; it creates the database only if absent. It creates the four schemas and seven source tables only if the complete expected setup is absent. A complete existing setup is verified and skipped; partial or unexpected state stops without dropping or overwriting anything.
 3. Run the notebook's guarded import cell. It checks all seven table row counts. If every table is empty, it invokes the existing controlled importer from the notebook kernel. If all expected counts are already present, it skips import. Partial counts stop for inspection. The importer validates source hashes/headers and commits all seven CSVs in one transaction.
 4. Run the P3.00 notebook cell. It invokes the read-only runner against `oulad_an8_work`, captures the execution output, and stores complete CSV result sets plus a manifest under `outputs/an8/part3/`.
 5. Run the P3.00 validation cell. It checks the exact seven-table column inventory, all-TEXT types, exact row counts, and exact relation inventory. P3.07 is blocked unless this gate passes.
 6. Run P3.07 from its notebook cell. Review all three result sets before proceeding.
-7. Continue with P3.01–P3.06 in evidence-led order, one high-cost query at a time. Run P3.08 only if AN8.35/AN8.36 retained outputs do not already satisfy the reporting baseline.
+7. Reuse the accepted P3.01/P3.03/P3.04/P3.06 evidence; do not rerun them for confirmation. P3.02/P3.05 are historical until their current SQL hashes are validated. Do not rerun P3.05 solely to obtain its fifth audit result: P3.09 now provides the fuller source-grain -1 case list, total count, negative-day breakdown, and assessment-level opportunity reconciliation. Run P3.09 for the assessment opportunity/temporal interpretation. Run P3.08 has been executed once and its 19-check aggregate reconciliation is published under `reports/evidence/AN8_P3_08/`; do not rerun it without a specific evidence discrepancy.
 8. Do not use Run All across setup, import, or query gates. Execute cells individually in order and retain the saved notebook outputs as the auditable record. The canonical SQL remains in this directory; the notebook invokes the runner rather than duplicating SQL text.
 
 No manual Python code needs to be pasted into PowerShell or a terminal. The notebook kernel calls the existing importer and query runner as controlled subprocesses, captures their outputs, and retains the CSV/manifest evidence.
 The importer uses the existing local .env connection settings for host, port, user, and password, but hard-codes the target database name as oulad_an8_work; it deliberately ignores DB_NAME to prevent accidental connection to oulad_analytics. Empty CSV fields are retained as empty strings using the explicit COPY NULL marker \N; literal question-mark values are preserved. All imported columns are TEXT. The ZIP archive is not imported.
 
 **Execution boundary:** database creation, schema/table creation, CSV import, and P3 SQL execution are not complete until owner-returned local outputs are reviewed. No result should be inferred from the presence of these scripts.
+
+
+## Assessment-analysis extension — P3.09
+
+P3.05's retained four-result export reports 1,927 `date_submitted = -1` records: 1,909 banked and 18 non-banked. This pattern is consistent with transferred results for the banked majority, but the 18 non-banked records remain unresolved. P3.09 is a new read-only investigation designed to determine assessment opportunity and timing states without treating every result row as a current submission.
+
+P3.09 returns five result sets: (1) assessment catalogue/weighting by presentation and type; (2) per-assessment banked, score, submission-day and deadline-timing states; (3) all -1 records with registration, withdrawal, prior-attempt and outcome context; (4) every negative submission day by assessment type, banked status and score state; and (5) per-assessment candidate opportunity denominators reconciled to banked and non-banked results and enrollment states. Assessments with unknown due dates are excluded from deadline-based denominators and must be reported separately. Withdrawals on the deadline, Withdrawn outcomes with unknown unregistration dates, and unknown registration dates remain explicit review categories. Current-result coverage counts only non-banked records with non-negative submission days.
+
+P3.09 was executed locally as a read-only diagnostic on 2026-11-27T19:19:11Z (10.577 seconds; five result sets containing 3,121 rows in total). Its eight aggregated/assessment-level evidence CSVs and README are published under `reports/evidence/AN8_P3_09/`; complete case-level exports and the execution manifest remain in ignored local outputs. The Result Set 2 Python grain check was corrected to include `deadline_timing_state`; the corrected cell still requires local execution against the retained exports. The candidate denominator remains provisional and is not an approved production KPI.\n\nP3.10 was executed read-only and returned 148 non-banked negative-day rows: 130 values below -1 were compared with registration timing, while 18 values equal to -1 were classified as SENTINEL_MINUS_ONE_NOT_COMPARABLE (11 CMA and 7 TMA). No sentinel conversion is approved.
+
+P3.11 was executed read-only and returned the exact 1,521-row P3.09 cohort: 969 submissions on/before recorded withdrawal and 552 after it. The latter are temporal conflicts, not proof of an erroneous date. Aggregate evidence is published under reports/evidence/AN8_P3_10_11/. The P3.10/P3.11 aggregate-export validation cell has been clarified; rerunning that cell only regenerates aggregate CSVs and does not execute SQL.
+
+P3.12 and P3.13 are prepared as read-only follow-ups. P3.12 classifies learner-presentations across the P3.11 cohort, compares retrospective outcomes, and aggregates VLE activity strictly after recorded withdrawal without joining assessment rows directly to raw activity. It is a high-runtime scan and must run alone. P3.13 reconciles known-due assessment opportunities, banked/non-banked results, missing/zero/valid scores, threshold-40 scenarios, and the 18 non-banked -1 cases; it is medium runtime. The runner and Notebook 11 accept query IDs through P3.13. Neither P3.12 nor P3.13 has been executed; no SQL runtime result is claimed.
