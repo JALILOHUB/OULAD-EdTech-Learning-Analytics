@@ -212,7 +212,7 @@ base AS (
       AND r.unregistration_day IS NOT NULL AND r.unregistration_day < a.due_day
 ),
 lp AS (
-    SELECT code_module, code_presentation, id_student, MIN(r.unregistration_day)::INTEGER AS unregistration_day,
+    SELECT code_module, code_presentation, id_student, MIN(unregistration_day)::INTEGER AS unregistration_day,
            CASE
              WHEN BOOL_OR(timing_state = 'SUBMITTED_AFTER_UNREGISTRATION')
               AND BOOL_OR(timing_state = 'SUBMITTED_ON_OR_BEFORE_UNREGISTRATION') THEN 'MIXED'
