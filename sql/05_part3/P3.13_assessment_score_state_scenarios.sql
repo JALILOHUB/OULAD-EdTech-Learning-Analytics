@@ -60,8 +60,9 @@ assessment_summary AS (
            COUNT(*)::BIGINT AS eligible_opportunities,
            COUNT(*) FILTER (WHERE has_result_row)::BIGINT AS any_result_rows,
            COUNT(*) FILTER (WHERE has_result_row AND banked_flag = '1')::BIGINT AS banked_transfer_rows,
+           COUNT(*) FILTER (WHERE NOT has_result_row)::BIGINT AS opportunities_with_no_result_row,
            COUNT(*) FILTER (WHERE has_result_row AND banked_flag = '0')::BIGINT AS nonbanked_result_rows,
-           COUNT(*) FILTER (WHERE NOT has_result_row OR banked_flag <> '0')::BIGINT AS no_nonbanked_result_opportunities,
+           COUNT(*) FILTER (WHERE NOT has_result_row OR banked_flag IS DISTINCT FROM '0')::BIGINT AS no_nonbanked_result_opportunities,
            COUNT(*) FILTER (WHERE has_result_row AND banked_flag = '0' AND score_state = 'MISSING_SCORE')::BIGINT AS nonbanked_missing_score_rows,
            COUNT(*) FILTER (WHERE has_result_row AND banked_flag = '0' AND score_state = 'OBSERVED_ZERO_SCORE')::BIGINT AS nonbanked_observed_zero_rows,
            COUNT(*) FILTER (WHERE has_result_row AND banked_flag = '0' AND score_state IN ('OBSERVED_ZERO_SCORE','VALID_NONZERO_SCORE'))::BIGINT AS nonbanked_valid_numeric_score_rows,
@@ -257,6 +258,8 @@ source_summary AS (
            COUNT(*) FILTER (WHERE score IS NULL OR BTRIM(score) IN ('','?'))::BIGINT AS missing_score_rows,
            COUNT(*) FILTER (WHERE score_value = 0)::BIGINT AS observed_zero_rows,
            COUNT(*) FILTER (WHERE score_value BETWEEN 0 AND 100 AND score_value <> 0)::BIGINT AS valid_nonzero_score_rows,
+           COUNT(*) FILTER (WHERE score_value IS NOT NULL AND (score_value < 0 OR score_value > 100))::BIGINT AS numeric_outside_range_score_rows,
+           COUNT(*) FILTER (WHERE score IS NOT NULL AND BTRIM(score) NOT IN ('','?') AND score_value IS NULL)::BIGINT AS unparseable_score_rows,
            COUNT(*) FILTER (WHERE BTRIM(date_submitted) = '-1')::BIGINT AS all_minus_one_rows,
            COUNT(*) FILTER (WHERE banked_flag = '1' AND BTRIM(date_submitted) = '-1')::BIGINT AS banked_minus_one_rows,
            COUNT(*) FILTER (WHERE banked_flag = '0' AND BTRIM(date_submitted) = '-1')::BIGINT AS nonbanked_minus_one_rows
@@ -283,6 +286,8 @@ sentinel_check AS (
 )
 SELECT s.all_result_rows, s.banked_result_rows, s.nonbanked_result_rows, s.unknown_banked_flag_rows,
        s.missing_score_rows, s.observed_zero_rows, s.valid_nonzero_score_rows,
+       s.numeric_outside_range_score_rows, s.unparseable_score_rows,
+       (s.missing_score_rows + s.observed_zero_rows + s.valid_nonzero_score_rows + s.numeric_outside_range_score_rows + s.unparseable_score_rows)::BIGINT AS score_state_partition_rows,
        s.all_minus_one_rows, s.banked_minus_one_rows, s.nonbanked_minus_one_rows,
        o.known_due_assessments, o.candidate_opportunities,
        k.duplicate_assessment_student_keys,
