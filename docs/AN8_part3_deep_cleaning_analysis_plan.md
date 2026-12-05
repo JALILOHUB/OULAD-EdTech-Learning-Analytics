@@ -1,8 +1,22 @@
 # Part 3 — Deep Data Cleaning and Analytical Validation Plan
 
-**Status:** The isolated source import is complete. P3.00 and P3.07 passed structural gates. P3.01–P3.06 have retained read-only executions and interpretation. P3.02/P3.05 outputs are under current-SQL manifest reconciliation; the saved P3.05 export contains four result sets while the revised SQL defines five. No transformation or production metric is approved.
+**Status:** The isolated source import is complete. P3.00/P3.07 passed structural gates. P3.08 and P3.09–P3.11 have read-only execution evidence and aggregate reconciliation outputs. P3.12 and P3.13 are prepared read-only diagnostics awaiting local execution and review. No transformation or production metric is approved.
 **Dependency:** AN8 Part 2 evidence is retained in Notebook 10 and its CSV exports; Part 3 uses a separate Notebook 11 for Python analysis.  
 **Source preservation:** Original OULAD files and PostgreSQL RAW, QUALITY, and STAGING remain immutable.
+
+
+
+## Current execution checkpoint — 5 December 2026
+
+This checkpoint supersedes older preparation-only status statements below where they conflict with the current repository evidence.
+
+- **P3.08:** executed against `oulad_an8_work`; the aggregate is at module-presentation × retrospective `final_result` grain. All 19 validation checks PASS. Reconciled totals: 32,593 registered student-presentations; 10,655,280 VLE rows; 39,605,099 clicks; 688,988 pre-course rows; 9,966,292 in-course rows; zero after-course/unclassified rows; 173,912 assessment results; 173 missing scores; 329 observed zero scores; 173,410 non-zero scores; and 1,927 `date_submitted=-1` rows. Evidence: `reports/evidence/AN8_P3_08/`.
+- **P3.10:** executed; 148 non-banked negative-day result rows reconcile to 130 comparable days below -1 and 18 non-comparable -1 sentinels (11 CMA, 7 TMA). No sentinel conversion is approved.
+- **P3.11:** executed; the exact 1,521-row P3.09 cohort reconciles to 969 submissions on/before recorded withdrawal and 552 after it. The 552 conflicts comprise CMA 252/1,176, TMA 299/344, and one Exam record. Gap bands are 107 (1–7 days), 278 (8–30), 80 (31–90), and 87 (>90). Four 2014J presentations account for 355/552 conflicts. These are temporal conflicts, not proof of an incorrect date or a causal explanation. Evidence: `reports/evidence/AN8_P3_10_11/`.
+- **P3.12 prepared:** reproduces the 1,521 P3.11 result cohort, assigns conflict-only/non-conflict-only/mixed states at learner-presentation grain, profiles retrospective outcomes, and aggregates post-withdrawal VLE rows/clicks after grouping activity at learner-presentation grain. High runtime; run alone. Not executed.
+- **P3.13 prepared:** calculates opportunity and score-state counts per known-due assessment, includes threshold-40 score scenarios with explicit denominators, separates banked transfers, missing scores, observed zero, and valid numeric scores, and profiles all 18 non-banked -1 cases. It also reconciles source-wide 173,912 assessment rows and score/banked partitions. Medium runtime; not executed.
+- **Notebook 11:** 77 cells; P3.12/P3.13 authorizations default to False. The runner accepts query IDs through P3.13. P3.12 and P3.13 are static/prepared only; no PostgreSQL syntax/runtime result is claimed.
+- **Decision:** Part 3 is not closed. Do not create or switch to the controlled-cleaning branch until P3.12/P3.13 execute, all result sets and validation checks are reviewed, interpretations are documented, and the Part 3 documentation/PR is closed through its approved integration process.
 
 ## 1. Purpose
 
@@ -34,7 +48,7 @@ Key unresolved evidence carried into Part 3:
 - The 3,365 student-presentations with no recorded VLE row and the 4,093 with no in-course VLE row differ by 728. P3.04 reconciled this difference as 728 pre-course-only presentations; keep this state separate from no-row and in-course activity.
 - The 45 missing registration dates remain unknown; no day-zero imputation is permitted.
 - The 173 NULL scores, 329 observed zero scores, and 150,013 assessment opportunities without a submission record remain separate states.
-- The meaning of `student_assessment.date_submitted = -1` remains unresolved.
+- The 18 non-banked `date_submitted = -1` records remain unresolved; 1,909 additional -1 rows are banked transfers and must not be treated as current submissions.
 - R0 remains the source-faithful activity baseline. R1 and R2 are sensitivity scenarios, not approved source corrections.
 
 **Downstream sequence:** complete and validate AN8 Part 3 and its metric/reporting contracts; then build AN9 Power BI from approved reporting outputs; then complete the final evidence-based analytical report. Prediction and machine learning belong to a separate Data Science phase after Power BI and are outside the current AN8 scope.
@@ -180,7 +194,7 @@ The order intentionally places P3.07 before cross-domain diagnostics. Its activi
 
 ## 6. Deliverables
 
-- Evidence-reviewed P3.00–P3.11 query outputs with execution IDs, runtimes, row counts, and interpretations; each query remains subject to its own execution and review gate.
+- Evidence-reviewed P3.00–P3.13 query outputs with execution IDs, runtimes, row counts, and interpretations; each query remains subject to its own execution and review gate.
 - A versioned semantic/transform decision register with source lineage and explicit approval state.
 - A new Python notebook, notebooks/11_an8_part3_semantic_analysis.ipynb, preserving Notebook 10 as the Part 2 record.
 - Purpose-specific derived datasets and export manifests, with no raw data committed.
@@ -204,6 +218,8 @@ The order intentionally places P3.07 before cross-domain diagnostics. Its activi
 
 Part 3 closes when:
 1. Source import and P3.00 reconciliation pass.
+2. P3.12 and P3.13 execute read-only with current SQL hashes; their row counts, grains, source totals, and result-set reconciliations pass.
+3. Interpretations for withdrawal conflicts, post-withdrawal activity, eligible opportunities, score states, and threshold-40 scenarios are recorded with explicit denominators.
 2. Key/grain/join checks are reviewed and unexplained fan-out is resolved or explicitly bounded.
 3. Every accepted semantic rule has source evidence, a stable rule ID, preserved raw value, affected rows/keys, before/after impact, sensitivity alternatives, and reproducible implementation.
 4. Purpose-specific datasets reconcile to their declared grains and populations.
@@ -355,6 +371,8 @@ The dashboard must not equate VLE activity with learning, interpret missing acti
 | P3.09 | sql/05_part3/P3.09_assessment_opportunity_and_temporal_semantics.sql | Assessment opportunity, banked transfer, score state, and deadline reconciliation |
 | P3.10 | sql/05_part3/P3.10_negative_day_registration_order.sql | Case-level registration ordering for non-banked negative submission days; -1 sentinel is not comparable |
 | P3.11 | sql/05_part3/P3.11_submission_vs_withdrawal_timing.sql | Case-level submission-versus-withdrawal timing for the exact P3.09 1,521-row cohort |
+| P3.12 | sql/05_part3/P3.12_withdrawal_conflict_profile.sql | Learner-presentation conflict states, outcome profile, and post-withdrawal VLE activity |
+| P3.13 | sql/05_part3/P3.13_assessment_score_state_scenarios.sql | Per-assessment opportunity/score reconciliation and threshold-40 scenarios |
 
 All query files must carry Question, Expectation, Grain, Source, Safety, Runtime, and Read as headers. P3.00 is the import gate; P3.07 is the grain/join gate. Neither a prepared SQL file nor a dry-run is evidence of database query execution.
 
