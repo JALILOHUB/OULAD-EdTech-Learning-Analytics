@@ -217,17 +217,18 @@ The order intentionally places P3.07 before cross-domain diagnostics. Its activi
 ## 8. Exit criteria
 
 Part 3 closes when:
-1. Source import and P3.00 reconciliation pass.
-2. P3.12 and P3.13 execute read-only with current SQL hashes; their row counts, grains, source totals, and result-set reconciliations pass.
-3. Interpretations for withdrawal conflicts, post-withdrawal activity, eligible opportunities, score states, and threshold-40 scenarios are recorded with explicit denominators.
-2. Key/grain/join checks are reviewed and unexplained fan-out is resolved or explicitly bounded.
-3. Every accepted semantic rule has source evidence, a stable rule ID, preserved raw value, affected rows/keys, before/after impact, sensitivity alternatives, and reproducible implementation.
-4. Purpose-specific datasets reconcile to their declared grains and populations.
-5. Metric contracts define question, grain, cohort, numerator, denominator, time basis, missing/zero handling, scenario, lineage, and limitations.
-6. The source-faithful and validated representations can be compared without changing cohort or definitions unintentionally.
-7. Reporting outputs are approved as the source for AN9 Power BI.
 
-Only after these conditions can AN8 close and Power BI proceed. The separate Data Science / Machine Learning phase begins after Power BI; it is not part of this Part 3 workstream.
+1. Source import and P3.00 reconciliation pass.
+2. Key/grain/join checks are reviewed and unexplained fan-out is resolved or explicitly bounded.
+3. P3.12 and P3.13 execute read-only with current SQL hashes; their row counts, grains, source totals, and result-set reconciliations pass.
+4. Interpretations for withdrawal conflicts, post-withdrawal activity, eligible opportunities, score states, and threshold-40 scenarios are recorded with explicit denominators.
+5. Every accepted semantic rule has source evidence, a stable rule ID, preserved raw value, affected rows/keys, before/after impact, sensitivity alternatives, and reproducible implementation.
+6. Purpose-specific datasets reconcile to their declared grains and populations.
+7. Metric contracts define question, grain, cohort, numerator, denominator, time basis, missing/zero handling, scenario, lineage, and limitations.
+8. The source-faithful and validated representations can be compared without changing cohort or definitions unintentionally.
+9. Reporting outputs are approved as the source for AN9 Power BI.
+
+Only after these conditions can Part 3 close and Power BI proceed. The separate Data Science / Machine Learning phase begins after Power BI; it is not part of this Part 3 workstream.
 
 ## 9. Source semantics and representation-first cleaning
 
