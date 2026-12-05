@@ -141,7 +141,7 @@ base AS (
 ),
 lp AS (
     SELECT code_module, code_presentation, id_student,
-           MIN(r.unregistration_day)::INTEGER AS unregistration_day,
+           MIN(unregistration_day)::INTEGER AS unregistration_day,
            CASE
              WHEN BOOL_OR(timing_state = 'SUBMITTED_AFTER_UNREGISTRATION')
               AND BOOL_OR(timing_state = 'SUBMITTED_ON_OR_BEFORE_UNREGISTRATION') THEN 'MIXED'
@@ -149,7 +149,6 @@ lp AS (
              ELSE 'NONCONFLICT_ONLY'
            END AS learner_presentation_status
     FROM base
-    JOIN r USING (id_student, code_module, code_presentation)
     GROUP BY code_module, code_presentation, id_student
 ),
 activity_after AS (
@@ -220,7 +219,7 @@ lp AS (
              WHEN BOOL_OR(timing_state = 'SUBMITTED_AFTER_UNREGISTRATION') THEN 'CONFLICT_ONLY'
              ELSE 'NONCONFLICT_ONLY'
            END AS learner_presentation_status
-    FROM base JOIN r USING (id_student, code_module, code_presentation)
+    FROM base
     GROUP BY code_module, code_presentation, id_student
 ),
 activity_after AS (
