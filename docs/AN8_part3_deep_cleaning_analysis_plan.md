@@ -280,7 +280,7 @@ Do not infer an exact start day from the presentation code alone. The authoritat
 
 ### 9.4 Sentinel and missing-value investigation
 
-`student_assessment.date_submitted=-1` is an unresolved candidate sentinel. The general relative-day definition does not prove whether -1 is a real pre-course submission day or a special state. Inspect all -1 rows alongside `is_banked`, `score`, assessment type, due date, student, presentation, and other submission rows. Compare the result with the source paper and source CSV documentation. Until resolved, preserve the integer and add a separate semantic status such as `SUBMISSION_DAY_MINUS_ONE_UNRESOLVED`; do not rewrite it as NULL or day 1.
+`student_assessment.date_submitted=-1` is not comparable as a literal relative day in the P3.10 temporal checks. P3.08/P3.09 reconcile 1,927 such rows: 1,909 are banked transfers and 18 are non-banked (11 CMA and 7 TMA). The 18 non-banked cases remain semantically unresolved; P3.13 is prepared to profile them by score, assessment, and registration/deadline context, including four BBB 2014J TMA cases with score 1. Preserve the raw -1 value and use a separate status such as `SENTINEL_MINUS_ONE_NOT_COMPARABLE`; do not convert it to zero, day 1, or a calendar date. For estimated calendar dates, keep the derived date NULL for this sentinel.
 
 Apply the same source-led process to every field, not only dates. Audit source tokens such as `?`, empty strings, whitespace, categorical variants, booleans encoded as Y/N or 0/1, numeric text, percentages, week boundaries, and identifiers. Preserve original values and introduce typed/canonical fields only when their domains and semantics are verified.
 
