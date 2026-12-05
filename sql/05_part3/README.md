@@ -1,6 +1,6 @@
 # Part 3 — Source Semantics and Controlled Cleaning
 
-**Status:** P3.00–P3.11 are read-only diagnostic queries. P3.00/P3.07 structural gates and P3.09 have owner-reported local execution evidence. P3.10 and P3.11 are prepared and await local execution. Use Notebook 11 as the primary auditable execution interface.
+**Status:** P3.00–P3.13 are read-only diagnostic queries. P3.00/P3.07 structural gates, P3.08, P3.09, P3.10, and P3.11 have owner-returned execution evidence and published aggregate outputs where applicable. P3.12 and P3.13 are prepared and await local execution. Use Notebook 11 as the primary auditable execution interface.
 
 ## Execution contract
 
@@ -51,13 +51,13 @@ The owner verified the eight-file SHA-256 comparison and backup-manifest checks 
 
 ## Notebook-led setup and execution sequence
 
-1. Synchronize `feat/an8-part3-semantic-cleaning` locally and open `notebooks/11_an8_part3_semantic_analysis.ipynb` in JupyterLab.
+1. Synchronize `feat/an8-part3-diagnostic-interpretation` locally and open `notebooks/11_an8_part3_semantic_analysis.ipynb` in JupyterLab.
 2. Run the notebook's guarded setup cell. It checks for `oulad_an8_work`; it creates the database only if absent. It creates the four schemas and seven source tables only if the complete expected setup is absent. A complete existing setup is verified and skipped; partial or unexpected state stops without dropping or overwriting anything.
 3. Run the notebook's guarded import cell. It checks all seven table row counts. If every table is empty, it invokes the existing controlled importer from the notebook kernel. If all expected counts are already present, it skips import. Partial counts stop for inspection. The importer validates source hashes/headers and commits all seven CSVs in one transaction.
 4. Run the P3.00 notebook cell. It invokes the read-only runner against `oulad_an8_work`, captures the execution output, and stores complete CSV result sets plus a manifest under `outputs/an8/part3/`.
 5. Run the P3.00 validation cell. It checks the exact seven-table column inventory, all-TEXT types, exact row counts, and exact relation inventory. P3.07 is blocked unless this gate passes.
 6. Run P3.07 from its notebook cell. Review all three result sets before proceeding.
-7. Reuse the accepted P3.01/P3.03/P3.04/P3.06 evidence; do not rerun them for confirmation. P3.02/P3.05 are historical until their current SQL hashes are validated. Do not rerun P3.05 solely to obtain its fifth audit result: P3.09 now provides the fuller source-grain -1 case list, total count, negative-day breakdown, and assessment-level opportunity reconciliation. Run P3.09 for the assessment opportunity/temporal interpretation. Run P3.08 only if AN8.35/AN8.36 retained outputs do not already satisfy the reporting baseline.
+7. Reuse the accepted P3.01/P3.03/P3.04/P3.06 evidence; do not rerun them for confirmation. P3.02/P3.05 are historical until their current SQL hashes are validated. Do not rerun P3.05 solely to obtain its fifth audit result: P3.09 now provides the fuller source-grain -1 case list, total count, negative-day breakdown, and assessment-level opportunity reconciliation. Run P3.09 for the assessment opportunity/temporal interpretation. Run P3.08 has been executed once and its 19-check aggregate reconciliation is published under `reports/evidence/AN8_P3_08/`; do not rerun it without a specific evidence discrepancy.
 8. Do not use Run All across setup, import, or query gates. Execute cells individually in order and retain the saved notebook outputs as the auditable record. The canonical SQL remains in this directory; the notebook invokes the runner rather than duplicating SQL text.
 
 No manual Python code needs to be pasted into PowerShell or a terminal. The notebook kernel calls the existing importer and query runner as controlled subprocesses, captures their outputs, and retains the CSV/manifest evidence.
