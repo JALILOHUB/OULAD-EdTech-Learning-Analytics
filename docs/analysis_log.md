@@ -798,3 +798,10 @@ No database data or schema was changed. No cleaning transformation, persistent d
 
 
 A separate calendar-date decision was also recorded for the later cleaning phase. The exact authoritative calendar_date field remains NULL unless a source-backed exact start date is obtained. A separate estimated_calendar_date may be created for cleaning only using declared first-of-month anchors: 2013B 2013-02-01, 2013J 2013-10-01, 2014B 2014-02-01, and 2014J 2014-10-01. Every estimate must carry is_estimated=TRUE, anchor_rule, and rule_version. The estimate is biased early by up to approximately 30 days and is restricted to cleaning and month/season grouping; it is not suitable for day-level joins or external event matching. Preserve relative-day offsets; retain -1 as non-comparable with no estimated calendar date. A mid-month sensitivity alternative may be tested later. This decision does not change P3.12/P3.13 and does not authorize a cleaning write.
+
+
+## 2026-12-06 — Review and correction of the P3.12/P3.13 preparation
+
+The committed branch was reviewed against the owner's local Notebook 11 (70 cells with outputs). The 81-cell repository notebook remains canonical; three cells had their outputs cleared on purpose, and all authorization flags default to False. A throwaway PostgreSQL instance with a small synthetic schema (no project data) was used to parse and run P3.12 and P3.13 read-only. P3.12 result set 5 failed because its row-grain branch referenced a status column that only existed in the learner-presentation branch; the query now joins to the status. P3.13 returned five result sets and every column used by the notebook checks. The README text for P3.12 result sets 3 and 4 in the export cell was corrected. Stale counts (77 cells) and statements that Part 3 was unexecuted were updated, and a stable cell ID replaced the positional reference to the P3.10/P3.11 export cell.
+
+Limits: these tests demonstrate syntax and wiring only. No project database was queried, no result for P3.12 or P3.13 is claimed, and no cleaning or merge occurred.

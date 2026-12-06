@@ -1,6 +1,6 @@
 # Analytics SQL Layer
 
-**Current status:** WO-1, WO-2, AN5, AN6, and AN7 read-only investigations are executed, reviewed, and documented in retained notebooks. AN5, AN6, and AN7 are closed within their approved scopes. The five AN7 investigations are integrated into `main`. No production analytics views, reporting marts, composite engagement score, or causal/predictive definitions have been approved or implemented. AN8 — Validated Metrics & Marts remains OPEN: AN8.01–AN8.04, AN8.10–AN8.12, AN8.20, and AN8.30–AN8.36 have been executed locally and reviewed through saved Notebook 10 outputs. Part 3 semantic cleaning and validation are planned but not executed.
+**Current status:** WO-1, WO-2, AN5, AN6, and AN7 read-only investigations are executed, reviewed, and documented in retained notebooks. AN5, AN6, and AN7 are closed within their approved scopes. The five AN7 investigations are integrated into `main`. No production analytics views, reporting marts, composite engagement score, or causal/predictive definitions have been approved or implemented. AN8 — Validated Metrics & Marts remains OPEN: AN8.01–AN8.04, AN8.10–AN8.12, AN8.20, and AN8.30–AN8.36 have been executed locally and reviewed through saved Notebook 10 outputs. Part 3 read-only semantic diagnostics P3.00–P3.11 (including the P3.08 baseline) are executed and reviewed, with aggregate evidence under `reports/evidence/`; P3.12/P3.13 are prepared but not executed, and no Part 3 cleaning has been run.
 
 ## Canonical query files
 

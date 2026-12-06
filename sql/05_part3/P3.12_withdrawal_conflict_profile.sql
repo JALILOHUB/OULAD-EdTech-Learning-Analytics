@@ -276,11 +276,15 @@ lp AS (
            END AS learner_presentation_status
     FROM base GROUP BY code_module, code_presentation, id_student
 )
-SELECT 'RESULT_ROWS' AS grain, learner_presentation_status,
-       COUNT(*) FILTER (WHERE unregistration_day < 0)::BIGINT AS withdrawals_before_day_zero,
+SELECT 'RESULT_ROWS' AS grain, lp.learner_presentation_status,
+       COUNT(*) FILTER (WHERE base.unregistration_day < 0)::BIGINT AS withdrawals_before_day_zero,
        COUNT(*)::BIGINT AS denominator
 FROM base
-GROUP BY learner_presentation_status
+JOIN lp
+  ON lp.id_student = base.id_student
+ AND lp.code_module = base.code_module
+ AND lp.code_presentation = base.code_presentation
+GROUP BY lp.learner_presentation_status
 UNION ALL
 SELECT 'LEARNER_PRESENTATIONS' AS grain, learner_presentation_status,
        COUNT(*) FILTER (WHERE unregistration_day < 0)::BIGINT AS withdrawals_before_day_zero,
