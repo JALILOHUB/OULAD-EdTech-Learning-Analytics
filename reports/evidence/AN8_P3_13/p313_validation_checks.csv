@@ -1,0 +1,30 @@
+check,observed,expected,status,interpretation
+Known-due assessment count,195,195,PASS,One row per known-due assessment.
+Known-due assessment roll-up,195,195,PASS,Presentation/type groups include all known-due assessments.
+Source result-row total,173912,173912,PASS,All source assessment result rows.
+Missing scores,173,173,PASS,Missing scores remain separate.
+Observed zero scores,329,329,PASS,Observed zero is valid and below threshold 40.
+Valid non-zero scores,173410,173410,PASS,Numeric non-zero scores in range 0–100.
+Score-state partition,173912,173912,PASS,All score states partition source result rows.
+All minus-one records,1927,1927,PASS,Banked and non-banked sentinels remain separate.
+Banked minus-one transfers,1909,1909,PASS,Transferred history.
+Non-banked minus-one records,18,18,PASS,Unresolved current-result sentinel cases.
+Duplicate assessment-student keys,0,0,PASS,Source key uniqueness.
+Sentinel reconciliation,18,18,PASS,Independent sentinel count.
+Banked-state partition,173912,173912,PASS,"Banked, non-banked, and unknown flags partition all rows."
+CMA/TMA sentinel split,CMA=11; TMA=7,CMA=11; TMA=7,PASS,No Exam sentinel cases.
+BBB 2014J TMA score-1 sentinels,4,4,PASS,Four grouped cases remain visible.
+Presentation opportunity roll-up,229057,229057,PASS,Presentation/type totals reconcile with source opportunity total.
+Candidate total versus diagnostic joined rows,229057,229057,PASS,Both outputs must represent the same joined opportunity population.
+Distinct opportunity key bounds,229057,0 <= distinct keys <= 229057,PASS,Distinct opportunity keys cannot exceed joined opportunity rows.
+Opportunity fan-out arithmetic,0,0,PASS,Excess rows must equal joined rows minus distinct opportunity keys.
+Opportunity fan-out interpretation,0,0,PASS,Zero indicates no observed fan-out. A positive value requires investigation before denominator approval.
+Registration duplicate-key profile,duplicate_keys=0; excess_rows=0,Diagnostic values retained,PASS,"Registration multiplicity is reported, not silently deduplicated."
+Student_info duplicate-key profile,duplicate_keys=0; excess_rows=0,Diagnostic values retained,PASS,Student_info multiplicity is reported separately.
+Historical opportunity reference comparison,observed=229057; difference=58010,Historical reference=171047,REVIEW,Historical reference comparison only. A match does not independently validate the denominator.
+Result set 1 contains no learner identifiers,True,True,PASS,Aggregate-only publication gate.
+Result set 2 contains no learner identifiers,True,True,PASS,Aggregate-only publication gate.
+Result set 3 contains no learner identifiers,True,True,PASS,Aggregate-only publication gate.
+Result set 4 contains no learner identifiers,True,True,PASS,Aggregate-only publication gate.
+Result set 5 contains no learner identifiers,True,True,PASS,Aggregate-only publication gate.
+Result set 6 contains no learner identifiers,True,True,PASS,Aggregate-only publication gate.

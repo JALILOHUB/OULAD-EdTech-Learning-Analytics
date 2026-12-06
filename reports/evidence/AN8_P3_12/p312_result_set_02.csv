@@ -1,0 +1,5 @@
+learner_presentation_status,final_result_state,learner_presentations,distinct_students
+CONFLICT_ONLY,Fail,1,1
+CONFLICT_ONLY,Withdrawn,347,334
+MIXED,Withdrawn,27,27
+NONCONFLICT_ONLY,Withdrawn,489,484

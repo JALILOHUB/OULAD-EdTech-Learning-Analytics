@@ -314,3 +314,199 @@ SELECT s.all_result_rows, s.banked_result_rows, s.nonbanked_result_rows, s.unkno
        k.duplicate_assessment_student_keys,
        sc.nonbanked_minus_one_rows AS sentinel_reconciliation_rows
 FROM source_summary s CROSS JOIN opportunity_summary o CROSS JOIN key_check k CROSS JOIN sentinel_check sc;
+
+-- 6. Diagnose candidate-opportunity fan-out and reconcile join cardinality.
+--
+-- Question:
+-- Identify whether the observed candidate-opportunity count is inflated
+-- by duplicate registration keys or student_info join multiplicity.
+--
+-- Expectation:
+-- Separate registration multiplicity, student_info multiplicity,
+-- joined opportunity rows, and distinct assessment-student keys.
+--
+-- Grain:
+-- One diagnostic summary row.
+--
+-- Source:
+-- source_ref.assessments,
+-- source_ref.student_registration,
+-- source_ref.student_info.
+--
+-- Safety:
+-- READ-ONLY SELECT. No persistent objects or data modifications.
+--
+-- Runtime:
+-- LOW to MEDIUM. No student_vle scan.
+--
+-- Read as:
+-- Compare joined opportunity rows with distinct opportunity keys.
+-- A nonzero difference indicates join fan-out, not additional learners.
+
+WITH assessments AS (
+    SELECT
+        id_assessment,
+        code_module,
+        code_presentation,
+        CASE
+            WHEN BTRIM(date) ~ '^-?[0-9]+$'
+            THEN BTRIM(date)::INTEGER
+        END AS due_day
+    FROM source_ref.assessments
+),
+
+registration_keys AS (
+    SELECT
+        code_module,
+        code_presentation,
+        id_student,
+        COUNT(*) AS key_rows
+    FROM source_ref.student_registration
+    GROUP BY
+        code_module,
+        code_presentation,
+        id_student
+),
+
+info_keys AS (
+    SELECT
+        code_module,
+        code_presentation,
+        id_student,
+        COUNT(*) AS key_rows
+    FROM source_ref.student_info
+    GROUP BY
+        code_module,
+        code_presentation,
+        id_student
+),
+
+registration_profile AS (
+    SELECT
+        COUNT(*) AS source_rows,
+        COUNT(DISTINCT (
+            code_module,
+            code_presentation,
+            id_student
+        )) AS distinct_keys
+    FROM source_ref.student_registration
+),
+
+registration_duplicates AS (
+    SELECT
+        COUNT(*) AS duplicate_keys,
+        COALESCE(SUM(key_rows - 1), 0) AS excess_rows
+    FROM registration_keys
+    WHERE key_rows > 1
+),
+
+info_profile AS (
+    SELECT
+        COUNT(*) AS source_rows,
+        COUNT(DISTINCT (
+            code_module,
+            code_presentation,
+            id_student
+        )) AS distinct_keys
+    FROM source_ref.student_info
+),
+
+info_duplicates AS (
+    SELECT
+        COUNT(*) AS duplicate_keys,
+        COALESCE(SUM(key_rows - 1), 0) AS excess_rows
+    FROM info_keys
+    WHERE key_rows > 1
+),
+
+registration_with_outcome AS (
+    SELECT
+        sr.id_student,
+        sr.code_module,
+        sr.code_presentation,
+
+        CASE
+            WHEN BTRIM(sr.date_registration) ~ '^-?[0-9]+$'
+            THEN BTRIM(sr.date_registration)::INTEGER
+        END AS registration_day,
+
+        CASE
+            WHEN BTRIM(sr.date_unregistration) ~ '^-?[0-9]+$'
+            THEN BTRIM(sr.date_unregistration)::INTEGER
+        END AS unregistration_day,
+
+        (
+            (
+                sr.date_unregistration IS NULL
+                OR BTRIM(sr.date_unregistration) IN ('', '?')
+            )
+            AND si.final_result IS DISTINCT FROM 'Withdrawn'
+        ) AS no_recorded_unregistration
+
+    FROM source_ref.student_registration sr
+
+    LEFT JOIN source_ref.student_info si
+        ON si.id_student = sr.id_student
+       AND si.code_module = sr.code_module
+       AND si.code_presentation = sr.code_presentation
+),
+
+eligible AS (
+    SELECT
+        a.id_assessment,
+        r.id_student
+
+    FROM assessments a
+
+    JOIN registration_with_outcome r
+        USING (code_module, code_presentation)
+
+    WHERE a.due_day IS NOT NULL
+      AND r.registration_day IS NOT NULL
+      AND r.registration_day <= a.due_day
+      AND (
+          r.no_recorded_unregistration
+          OR r.unregistration_day > a.due_day
+      )
+),
+
+eligible_profile AS (
+    SELECT
+        COUNT(*)::BIGINT AS joined_opportunity_rows,
+
+        COUNT(DISTINCT (
+            id_assessment,
+            id_student
+        ))::BIGINT AS distinct_opportunity_keys
+
+    FROM eligible
+)
+
+SELECT
+    rp.source_rows AS registration_source_rows,
+    rp.distinct_keys AS registration_distinct_keys,
+    rd.duplicate_keys AS registration_duplicate_keys,
+    rd.excess_rows AS registration_excess_rows,
+
+    ip.source_rows AS student_info_source_rows,
+    ip.distinct_keys AS student_info_distinct_keys,
+    idu.duplicate_keys AS student_info_duplicate_keys,
+    idu.excess_rows AS student_info_excess_rows,
+
+    ep.joined_opportunity_rows,
+    ep.distinct_opportunity_keys,
+
+    (
+        ep.joined_opportunity_rows
+        - ep.distinct_opportunity_keys
+    ) AS opportunity_fanout_excess_rows,
+
+    (
+        ep.joined_opportunity_rows - 171047
+    ) AS difference_from_reference
+
+FROM registration_profile rp
+CROSS JOIN registration_duplicates rd
+CROSS JOIN info_profile ip
+CROSS JOIN info_duplicates idu
+CROSS JOIN eligible_profile ep;
