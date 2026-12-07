@@ -1,6 +1,6 @@
 # Part 3 — Source Semantics and Controlled Cleaning
 
-**Status:** P3.00–P3.13 are read-only diagnostic queries. P3.00/P3.07 structural gates, P3.08, P3.09, P3.10, and P3.11 have owner-returned execution evidence and published aggregate outputs where applicable. P3.12 and P3.13 are prepared and await local execution. Use Notebook 11 as the primary auditable execution interface.
+**Status:** P3.00–P3.13 have owner-returned read-only execution evidence within the approved diagnostic scope. P3.00/P3.07 passed the structural gates; P3.08–P3.13 have reviewed aggregate evidence. P3.12 has five result sets and 14/14 validation checks PASS. P3.13 has six result sets and 30/30 validation checks PASS after reconciliation with P3.09. No controlled cleaning transformation or production KPI is approved. Notebook 11 is the primary auditable execution record.
 
 ## Execution contract
 
@@ -65,7 +65,7 @@ The owner verified the eight-file SHA-256 comparison and backup-manifest checks 
 No manual Python code needs to be pasted into PowerShell or a terminal. The notebook kernel calls the existing importer and query runner as controlled subprocesses, captures their outputs, and retains the CSV/manifest evidence.
 The importer uses the existing local .env connection settings for host, port, user, and password, but hard-codes the target database name as oulad_an8_work; it deliberately ignores DB_NAME to prevent accidental connection to oulad_analytics. Empty CSV fields are retained as empty strings using the explicit COPY NULL marker \N; literal question-mark values are preserved. All imported columns are TEXT. The ZIP archive is not imported.
 
-**Execution boundary:** database creation, schema/table creation, CSV import, and P3 SQL execution are not complete until owner-returned local outputs are reviewed. No result should be inferred from the presence of these scripts.
+**Execution boundary:** the owner-returned Notebook 11 outputs and published aggregate evidence confirm execution of the in-scope P3 diagnostics. The documentation closeout did not rerun SQL or modify the database. Database creation, source import, and the original RAW/QUALITY/STAGING layers remain protected.
 
 
 ## Assessment-analysis extension — P3.09
@@ -78,4 +78,10 @@ P3.09 was executed locally as a read-only diagnostic on 2026-11-27T19:19:11Z (10
 
 P3.11 was executed read-only and returned the exact 1,521-row P3.09 cohort: 969 submissions on/before recorded withdrawal and 552 after it. The latter are temporal conflicts, not proof of an erroneous date. Aggregate evidence is published under reports/evidence/AN8_P3_10_11/. The P3.10/P3.11 aggregate-export validation cell has been clarified; rerunning that cell only regenerates aggregate CSVs and does not execute SQL.
 
-P3.12 and P3.13 are prepared as read-only follow-ups. P3.12 classifies learner-presentations across the P3.11 cohort, compares retrospective outcomes, and aggregates VLE activity strictly after recorded withdrawal without joining assessment rows directly to raw activity. It is a high-runtime scan and must run alone. P3.13 reconciles known-due assessment opportunities, banked/non-banked results, missing/zero/valid scores, threshold-40 scenarios, and the 18 non-banked -1 cases; it is medium runtime. The runner and Notebook 11 accept query IDs through P3.13. Neither P3.12 nor P3.13 has been executed; no SQL runtime result is claimed.
+P3.12 was executed read-only on 2026-12-06 at 18:25:52 UTC (28.693 seconds). Its five result sets contain 4, 4, 40, 37, and 6 rows; all 14 validation checks PASS. The exact P3.11 cohort remains 1,521 result rows, 552 conflicts, and 969 non-conflicts. At learner-presentation grain, the cohort contains 864 presentations and 842 distinct students. The post-withdrawal activity summary records 17,723 source rows, 64,674 clicks, and 3,063 active days across 385 learner-presentations. These counts retain source multiplicity and do not establish continued study or date correctness.
+
+P3.13 was executed read-only on 2026-12-06 at 18:54:34 UTC (12.572 seconds). Its six result sets contain 195, 48, 13, 9, 1, and 1 rows. The corrected aggregate evidence contains 30/30 PASS checks. The 195 known-due assessments reconcile to 229,057 candidate opportunities in both P3.09 and P3.13. Registration and student_info each contain 32,593 source rows and 32,593 distinct presentation keys; joined opportunity rows and distinct opportunity keys are both 229,057, with zero observed fan-out.
+
+The previous P3.13 REVIEW compared 229,057 candidate opportunities with 171,047 recorded result rows. These are different measures. P3.09 confirms that 171,047 is the sum of all_recorded_result_rows, while its candidate_opportunity_denominator sums to 229,057. The 58,010 legacy difference is not a join-fan-out measure or a count of missing submissions.
+
+The six-result P3.13 output also reconciles 173,912 source result rows, 1,909 banked transfers, 172,003 non-banked rows, 173 missing scores, 329 observed zero scores, 173,410 valid non-zero scores, and 1,927 minus-one records (1,909 banked and 18 non-banked). The threshold-40 results remain analytical scenarios, not approved grading policy or production KPIs. All P3.12/P3.13 outputs are aggregate-only; learner identifiers are not published.
