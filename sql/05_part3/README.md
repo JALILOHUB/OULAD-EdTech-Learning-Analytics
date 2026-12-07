@@ -1,6 +1,6 @@
 # Part 3 — Source Semantics and Controlled Cleaning
 
-**Status:** P3.00–P3.13 have owner-returned read-only execution evidence within the approved diagnostic scope. P3.00/P3.07 passed the structural gates; P3.08–P3.13 have reviewed aggregate evidence. P3.12 has five result sets and 14/14 validation checks PASS. P3.13 has six result sets and 30/30 validation checks PASS after reconciliation with P3.09. No controlled cleaning transformation or production KPI is approved. Notebook 11 is the primary auditable execution record.
+**Status:** P3.00/P3.07 passed the structural gates. P3.01–P3.06 retain reviewed diagnostic outputs; P3.02/P3.05 remain explicitly historical where current SQL-hash validation is not established. P3.08–P3.13 have reviewed read-only execution evidence and aggregate outputs. P3.12 has five result sets and 14/14 validation checks PASS. P3.13 has six result sets and 30/30 evidence-level validation checks PASS after reconciliation with P3.09. No controlled cleaning transformation or production KPI is approved. Notebook 11 is the primary auditable execution record.
 
 ## Execution contract
 
