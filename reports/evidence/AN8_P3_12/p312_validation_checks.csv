@@ -1,0 +1,15 @@
+check,observed,expected,status,interpretation
+P3.11 result rows,1521,1521,PASS,Exact P3.11 cohort.
+Conflict result rows,552,552,PASS,Temporal conflict result rows.
+Non-conflict result rows,969,969,PASS,On/before-withdrawal result rows.
+Learner-presentation status partition,864,864,PASS,Status groups partition learner-presentations.
+Outcome grain reconciliation,864,864,PASS,Outcome output is at learner-presentation grain.
+Activity status-level grain reconciliation,864,864,PASS,Status-level activity summary partitions learner-presentations.
+Activity presentation-level grain reconciliation,864,864,PASS,Presentation-level activity summary partitions learner-presentations.
+Presentation conflict-composition reconciliation,864,864,PASS,Presentation conflict-status groups partition learner-presentations.
+Pre-day-zero withdrawal result rows,36,36,PASS,Reconciles P3.11 result-row count.
+Result set 1 contains no learner identifiers,True,True,PASS,Aggregate-only publication gate.
+Result set 2 contains no learner identifiers,True,True,PASS,Aggregate-only publication gate.
+Result set 3 contains no learner identifiers,True,True,PASS,Aggregate-only publication gate.
+Result set 4 contains no learner identifiers,True,True,PASS,Aggregate-only publication gate.
+Result set 5 contains no learner identifiers,True,True,PASS,Aggregate-only publication gate.

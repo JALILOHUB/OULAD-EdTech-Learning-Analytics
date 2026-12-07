@@ -1,0 +1,5 @@
+learner_presentation_status,p311_result_rows,conflict_result_rows,nonconflict_result_rows,learner_presentations,distinct_students
+ALL,1521,552,969,864,842
+CONFLICT_ONLY,505,505,0,348,335
+MIXED,92,47,45,27,27
+NONCONFLICT_ONLY,924,0,924,489,484

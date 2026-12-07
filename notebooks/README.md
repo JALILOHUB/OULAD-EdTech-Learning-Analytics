@@ -123,3 +123,32 @@ Subsequent reconciliation and visualization cells use retained CSV outputs only.
 - Section 21 is the educational findings summary.
 
 The saved notebook is evidence of prior local execution; updating its documentation metadata did not reconnect to PostgreSQL. Do not rerun the earlier SQL cells solely to refresh documentation. Part 3 semantic profiling and cleaning will use a dedicated notebook and isolated work database after the integration gate. No production KPI, mart, or Power BI dashboard is approved by the presence of these extracts.
+
+
+## AN8 Part 3 — Semantic analysis and controlled transformations
+
+`11_an8_part3_semantic_analysis.ipynb` is the dedicated Python review and transformation workbench for AN8 Part 3. It preserves Notebook 10 as the AN8 Part 2 execution record. The notebook loads timestamped, hash-verified SQL exports; it does not duplicate SQL or connect to PostgreSQL.
+
+The isolated read-only SQL runner is `scripts/run_part3.py`. It accepts exactly one query ID per invocation, connects only to `oulad_an8_work`, enforces a read-only transaction, exports all result sets without a row cap, and writes a query manifest under the ignored `outputs/an8/part3/` directory. High-cost scans must be run individually and reviewed before the next query.
+
+P3.00 is the import reconciliation gate and P3.07 is the key/join gate; both passed and their current read-only manifests are reused. P3.08, P3.09, P3.10, and P3.11 have owner-returned execution evidence. The AN8.30 R0/R1/R2 sensitivity results are reused; P3.01 is limited to source-row examples from conflicting groups and does not repeat those calculations.
+
+
+## AN8 Part 3 notebook
+
+`11_an8_part3_semantic_analysis.ipynb` is the primary auditable execution interface for AN8 Part 3. It includes guarded database/schema/table setup, guarded source import, P3.00 reconciliation, P3.07 key/join validation, manifest/hash verification, P3.04 cohort reconciliation, P3.09 complete-export validation and visual review, and guarded P3.10/P3.11 case-level review cells. P3.10 enforces the expected 148-row count and unique assessment-student grain; P3.11 enforces the exact 1,521-row P3.09 withdrawal-before-deadline cohort and the same grain. P3.10/P3.11 execution evidence is retained; the P3.12/P3.13 execution authorizations default to False. The setup and import cells verify existing state and skip completed work; partial or unexpected states stop without dropping or overwriting objects. SQL remains canonical under `sql/05_part3`; the notebook invokes the read-only runner from individual cells and retains execution outputs plus manifest-linked CSV exports. Do not use Run All across setup/import/query gates. Notebook 10 remains the preserved AN8 Part 2 evidence record. P3.08 aggregate evidence (19 PASS checks) is published under `reports/evidence/AN8_P3_08/`; P3.10/P3.11 aggregate evidence (19 PASS checks) is published under `reports/evidence/AN8_P3_10_11/`.
+
+
+## Current Notebook 11 checkpoint — AN8 Part 3
+
+Notebook 11 contains 83 cells, including the final integrated diagnostic closeout report. It remains the primary auditable record for the Part 3 source snapshot, SQL investigations, result interpretation, and evidence exports. The setup/import and SQL execution gates remain guarded; execution authorizations default to False. The final closeout cell summarizes P3.00–P3.13 sequentially and records the diagnostic-scope closure decision.
+
+P3.08 aggregate evidence is published under `reports/evidence/AN8_P3_08/` with 19/19 reconciliation checks PASS. P3.10/P3.11 aggregate evidence is published under `reports/evidence/AN8_P3_10_11/`; the 148-row P3.10 and 1,521-row P3.11 cohorts retain their separate sentinel and temporal-conflict interpretations.
+
+P3.12 was executed read-only against `oulad_an8_work` on 2026-12-06 at 18:25:52 UTC (28.693 seconds). Its five result sets contain 4, 4, 40, 37, and 6 rows, and all 14 validation checks PASS. The 552 conflict result rows and 969 non-conflict result rows resolve to 864 learner-presentations and 842 distinct students. The post-withdrawal activity output contains 17,723 source rows, 64,674 clicks, and 3,063 active days across 385 learner-presentations. These are recorded interactions, not proof of continued study or corrected withdrawal dates.
+
+P3.13 was executed read-only against `oulad_an8_work` on 2026-12-06 at 18:54:34 UTC (12.572 seconds). Its six result sets contain 195, 48, 13, 9, 1, and 1 rows. The published validation file contains 30/30 PASS checks after reconciling the candidate opportunity denominator against P3.09. Both queries report 229,057 candidate opportunities; the cardinality diagnostic reports 229,057 joined rows, 229,057 distinct opportunity keys, and zero fan-out. The 171,047 historical reference is the P3.09 recorded-result-row total, not the opportunity denominator.
+
+The P3.13 execution and export cell sources were corrected to remove the false mismatch interpretation and to compare against the retained P3.09 aggregate CSV. Their previous saved outputs were cleared because they reflected the superseded comparison logic; the SQL execution itself is preserved by the six aggregate result-set CSVs, the corrected validation CSV, and the final closeout report. Running the revised P3.13 export cell only revalidates local aggregate evidence; it does not execute SQL.
+
+AN8 Part 3 is closed for its approved diagnostic scope. No source data was modified, no repeated student_vle rows were deduplicated, no transformation was applied, and no production KPI, analytical mart, Power BI model, or ML feature was approved. Controlled semantic cleaning and metric-contract approval remain separate downstream work.

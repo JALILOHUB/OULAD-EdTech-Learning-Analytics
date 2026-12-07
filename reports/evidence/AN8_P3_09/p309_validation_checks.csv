@@ -1,0 +1,17 @@
+check,observed,expected,status,interpretation
+Current SQL hash matches retained manifest,False,False,PASS,The current SQL file matches the retained execution hash.
+Read-only execution,True,True,PASS,Execution manifest confirms read-only mode.
+R2 grouped grain,0,0,PASS,"Duplicate count at declared grain: ['id_assessment', 'banked_state', 'submission_day_state', 'score_state', 'deadline_timing_state']."
+R3 assessment-learner grain,0,0,PASS,"Duplicate count at declared grain: ['id_assessment', 'id_student']."
+R4 grouped grain,0,0,PASS,"Duplicate count at declared grain: ['assessment_type', 'submitted_day', 'banked_state', 'score_state']."
+R5 assessment grain,0,0,PASS,Duplicate count at declared grain: ['id_assessment'].
+R2 records equal distinct learners,True,True,PASS,Checks learner uniqueness within each assessment-state group.
+R4 source rows equal distinct assessment-learner pairs,True,True,PASS,Checks pair uniqueness within each negative-day group.
+Complete date_submitted = -1 case export,1927,1927,PASS,Complete case-level sentinel export.
+Banked -1 cases,1909,1909,PASS,"Transferred results are historical context, not current submissions."
+Non-banked -1 cases,18,18,PASS,The -1 sentinel is not an actual submission day.
+Rows with relative submission day below -1,130,130,PASS,Aggregated negative-day count; does not establish learner-level registration order.
+R2/R5 assessment-level reconciliation,True,True,PASS,"Reconciles recorded, banked, non-banked, non-negative, and -1 counts."
+Candidate-eligible results do not exceed candidate denominator,True,True,PASS,Necessary upper-bound check; not proof of denominator completeness.
+Full registration population by assessment,Not present in P3.09 exports,All registrations per module-presentation,NOT_TESTABLE,Requires separate read-only cohort reconciliation.
+Pass count at score threshold 40,Not present in grouped score output,Count of current valid scores >= 40,NOT_TESTABLE,Requires explicit threshold aggregation and denominator.

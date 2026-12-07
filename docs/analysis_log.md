@@ -660,3 +660,161 @@ The OULAD source descriptor confirms that the relevant `date` fields in student 
 The Part 3 plan now defines source-preserving profiling, candidate field inventory across all seven CSVs, relative-day derived fields, sentinel checks, transformation audit requirements, the `data/working/raw` and immutable snapshot layout, isolated `oulad_an8_work` schemas, and AN9's three educational reporting views (source-faithful, validated working, and impact comparison). It also defines P3.00–P3.08 query groups. These are design decisions and proposed work, not executed cleaning or SQL.
 
 Repository integration review found the feature branch at `cd243908bdcf581a9ac9b553dc70813991531330`, 122 commits ahead and 0 behind main. PR #27 remains draft/open, targets the preparation branch, and currently reports mergeable=false. Its current diff contains 8 paths; the full feature-branch comparison to main contains 37 changed paths. No retarget, merge, branch deletion, database creation, raw copy, or Power BI implementation was performed. The full 37-file diff must be reviewed before selecting an integration route.
+
+
+## 2026-11-22 — Part 3 workspace verification and isolated-database approval
+
+The owner returned a Windows PowerShell SHA-256 comparison for the eight files in each of `data/raw/`, `data/Backup/raw/`, and `data/working/raw/`. All eight file hashes matched across all three folders. The eight backup-manifest entries also passed both checks: the backup file matched its manifest hash, and the recorded source hash matched the manifest hash. This is owner-returned local evidence; no local filesystem was accessed by this repository update.
+
+The owner approved the following operating arrangement: `data/working/raw/` is the sole operational file input for Part 3; `data/raw/` remains the immutable original; and `data/Backup/raw/` remains the immutable recovery copy. `oulad_dataset.zip` is retained in all three locations because its storage cost is immaterial relative to the dataset workspace and it preserves the source archive. The Part 3 import will consume the seven CSV files from `data/working/raw/`, not the ZIP. No folder or file was deleted, modified, or recopied, and no additional full snapshot was created.
+
+The owner separately approved proceeding to create the isolated PostgreSQL database `oulad_an8_work` and import the seven CSVs from `data/working/raw/` into `source_ref`. This approval is scoped to the new work database. It does not authorize changes to `oulad_analytics`, RAW, QUALITY, or STAGING, or blanket cleaning, deduplication, indexes, or derived persistent objects. The existing P3.00–P3.08 SQL package remains prepared and unexecuted; it requires the isolated database and source-faithful TEXT import first.
+
+The Part 3 branch is `feat/an8-part3-semantic-cleaning`, based on the Part 2 merge commit `0697d0694d44cc543a1fa725414bd5e2dc1ab7b9`. GitHub reported branch head `7abf3f853f0540532c5e86758eb61eb810375fa0` during this review. The owner previously reported successful local synchronization and a clean working tree at that checkpoint; any subsequent documentation commit must be synchronized locally before execution. No database creation, CSV import, P3 query execution, or Power BI work occurred in this update.
+
+**Next work order:** prepare and statically validate the isolated database setup and controlled seven-CSV import procedure; then the owner creates/imports locally, reconciles the import with P3.00 once, and returns the results before any further P3 query is approved for execution.
+
+## 2026-11-22 — Part 3 isolated workspace and controlled import package
+
+Following the owner's approval, the Part 3 branch now contains separate setup artifacts for the isolated source workspace:
+
+- `sql/00_database/02_create_oulad_an8_work.sql` creates only `oulad_an8_work` and must be run from a maintenance connection.
+- `sql/05_part3/00_create_source_ref_tables.sql` creates the four planned schemas and seven empty `source_ref` tables with every source column typed as TEXT.
+- `scripts/import_part3_source.py` validates the seven working CSVs against the backup manifest and recovery-copy hashes, validates exact CSV headers, refuses a non-empty or unexpected `source_ref` inventory, and imports all seven files through PostgreSQL COPY in one transaction. It hard-codes the target database name and does not use the existing `DB_NAME` setting. It retains empty strings and the literal `?` token separately by using an explicit COPY NULL marker. The ZIP archive is retained but not imported.
+- `sql/05_part3/README.md` documents the controlled setup and execution order.
+
+The import uses the documented Psycopg 3 block-wise COPY interface and transaction rollback behavior. The importer checks COPY row counts through the cursor result after each COPY. This static implementation review is supported by the official Psycopg COPY and cursor documentation: https://www.psycopg.org/psycopg3/docs/basic/copy.html and https://www.psycopg.org/psycopg3/docs/api/cursors.html.
+
+These are prepared repository artifacts only. No local Python execution, dry run, database creation, schema/table creation, CSV import, or P3.00 execution has been performed or claimed. The user must synchronize the latest branch, run the importer's `--dry-run`, check available storage and target-database absence, then execute the approved setup locally. P3.00 remains the first SQL diagnostic after import.
+
+
+## 2026-11-24 — Part 3 setup preflight, SQL repairs, and execution tooling
+
+The owner executed the Part 3 importer dry-run with the project virtual environment (Python 3.14.7, Psycopg 3.3.6, python-dotenv 1.2.4). All seven working CSVs passed SHA-256 and column-set validation. The command did not connect to PostgreSQL or modify a database.
+
+The owner then verified 67.51 GB free on G:, PostgreSQL 18.6, role postgres with CREATEDB=true, oulad_analytics at 1269 MB, and no existing oulad_an8_work database. This supports the approved next step of creating the isolated work database. It does not constitute database creation or data import.
+
+Repository inspection found that P3.03, P3.04, and P3.08 contained truncated/interleaved SQL fragments. These files were replaced with complete SELECT-only statements. P3.04 was further reduced to one student_vle aggregation and one result set at registered student-presentation grain; Notebook 11 will derive the presentation/outcome summaries from that result rather than forcing three full activity scans. P3.07 now reports duplicate candidate-key groups, registration/profile key-set differences, unmatched/multiple cohort lookups, and activity reference-match cardinality without multiplying activity rows. P3.05 adds missing assessment due-date/submission reconciliation. P3.06 includes student_vle relative-day and click fields in numeric-domain profiling.
+
+The historical AN8.30 outputs already contain the R0/R1/R2 scenario comparison and repeated-key impact. To avoid repeating completed analysis, P3.01 was narrowed to a bounded sample of original rows from conflicting five-key groups; it no longer recomputes R0/R1/R2. P3.08 is retained as a conditional baseline query and should run only if AN8.35/AN8.36 exports do not already satisfy the reporting comparison requirement.
+
+A new isolated runner, scripts/run_part3.py, was added. It accepts one P3 query per invocation, connects only to oulad_an8_work, enforces a read-only transaction, exports all result sets without a display cap, and writes CSVs plus an execution manifest under outputs/an8/part3/. Notebook 11 was added as a separate Python review/controlled-transformation workbench; Notebook 10 remains the AN8 Part 2 evidence record. These artifacts are prepared and have not been executed.
+
+Updated the Part 3 plan, SQL README, notebook README, business-question roadmap wording, and progress ledger. No database was created, no source CSV was imported, no P3 query was executed, and no transformation was applied. RAW, QUALITY, STAGING, and oulad_analytics remain untouched. No Power BI, prediction, or ML work was started.
+
+**Next work order:** synchronize feat/an8-part3-semantic-cleaning; create oulad_an8_work; create source_ref/working/audit/derived schemas and seven empty TEXT source_ref tables; run the guarded importer; execute P3.00 once; review its complete export; execute P3.07 next as the key/join gate. Continue one diagnostic at a time based on reviewed evidence.
+
+
+## 2026-11-26 — Part 3 isolated database and source import; notebook-led execution
+
+The owner returned PowerShell output confirming successful creation of `oulad_an8_work`, creation and verification of the four approved schemas, and verification of the seven initially empty `source_ref` tables. The controlled importer validated the SHA-256 hashes and source column sets for all seven working CSVs, then committed the import. Reported row counts were: courses 22; assessments 206; student_info 32,593; student_registration 32,593; student_assessment 173,912; vle 6,364; student_vle 10,655,280. The importer explicitly confirmed that no source files or other databases were modified.
+
+Notebook 11 was revised to become the primary auditable Part 3 workflow. Its guarded setup cell creates the isolated database and schemas/tables only when absent, verifies a complete existing state, and stops on partial/unexpected state without dropping or overwriting objects. Its import cell skips an already complete expected row-count state, invokes the existing controlled importer only when all seven source tables are empty, and stops on partial counts. Notebook cells invoke the canonical read-only query runner for P3.00 and P3.07, capture process output, and load the manifest-verified CSV exports. P3.07 is gated on successful automated P3.00 checks. Canonical SQL remains under sql/05_part3; no SQL text is duplicated in the notebook.
+
+This update records only the owner-returned database/import evidence and repository preparation. P3.00, P3.07, other P3 SQL, transformations, and derived datasets have not been executed. Notebook 10 remains the AN8 Part 2 evidence record. RAW, QUALITY, STAGING, `oulad_analytics`, and source files remain outside the approved modification scope. No Power BI or ML work was started.
+
+
+## 2026-11-26 — Part 3 retained-output review and notebook validation repair
+
+Notebook 11 retained outputs were reviewed against the canonical P3 SQL. P3.02 shows a 20:30:12 UTC read-only runner execution (130.256 seconds), with five temporal field profiles, 200 boundary examples, and 22 presentation summaries. The reviewed temporal distribution contains 688,988 negative VLE offsets (6.466%), 76,643 day-zero rows (0.719%), and 9,889,649 positive rows (92.815%). The maximum VLE offset equals the recorded presentation length in all 22 presentations. Negative values remain valid pre-start activity; day zero and day L remain separately identified boundaries.
+
+P3.05's retained runner output is dated 20:33:18 UTC (2.782 seconds) and contains four result sets: 1,927 row-level -1 records; 18 grouped score/date/banked states, with the -1 group summing to 1,927; zero duplicate assessment-student keys; and 11 assessments with missing due dates. The row-level and grouped -1 counts agree. An earlier note calling this a discrepancy was incorrect and is superseded. The current canonical P3.05 SQL adds a fifth source-grain reconciliation result set; that fifth result is absent from the retained four-set output. P3.09 subsequently provides the fuller source-grain -1 case list, total count, negative-day breakdown, and assessment-level opportunity reconciliation, so a separate P3.05 rerun is not required unless P3.09 fails reconciliation. The meaning of non-banked -1 remains unresolved and no recoding is approved.
+
+The notebook review also found that a later duplicate definition of `load_or_execute_part3_query` overrode the SQL-hash-aware loader. This could load a historical manifest without validating the current SQL hash. Notebook 11 was corrected to retain one hash-aware loader, to label stale exports explicitly in the historical review path, and to clear affected query/review outputs so they cannot be mistaken for validated current evidence. Notebook JSON parsing and unique cell IDs were checked after the edit. No PostgreSQL execution, data modification, or persistent object creation was performed as part of this repository correction.
+
+
+## 2026-11-27 — Assessment transfer, deadline, and opportunity analysis prepared
+
+The retained P3.05 output was examined beyond the overall `date_submitted = -1` total. Of 1,927 such records, 1,909 are marked `is_banked = 1` and 18 are marked `is_banked = 0`. The banked concentration is consistent with transferred results from previous presentations; it does not establish a current-presentation submission date. The 18 non-banked records (11 CMA and 7 TMA) remain unresolved. The grouped P3.05 output also identifies 130 other negative-day records below -1: 59 CMA, 70 TMA, and one TMA missing-score case. These require contextual review, not automatic conversion to missing or zero.
+
+The same retained output identifies 11 Exam assessment catalogue rows with missing due dates. Student-assessment links exist for three of these items (747 records in CCC 2014B, 1,168 in CCC 2014J, and 950 in DDD 2014J); the other eight show no linked records. Because the deadline is unknown, these items cannot enter a due-date-based timeliness denominator without a separate documented rule. Their missing due dates and recorded result coverage must be disclosed separately.
+
+Added P3.09 as a SELECT-only diagnostic with five outputs: assessment catalogue/weights, per-assessment score/banked/date/deadline states, all -1 records linked to registration and outcome context, all negative days by banked/score/type, and candidate eligible populations per assessment. The provisional opportunity population is registered on/before a known due day and not withdrawn before that day; withdrawals on the due day and unknown registration dates remain separate. The query distinguishes banked transfers from non-banked results and reconciles current non-banked result coverage against the candidate population.
+
+Extended the canonical runner to accept P3.09 and added a guarded execution cell and business interpretation in Notebook 11. Updated the Part 3 README and analysis plan. Static inspection and notebook JSON parsing/unique-cell-ID checks were performed. No PostgreSQL execution, local notebook execution, source modification, data transformation, or persistent derived object creation is claimed. P3.09 results and denominator validity remain pending local read-only execution and review.
+
+
+## 2026-11-27 — P3.09 review refinements and execution boundary
+
+P3.09 was refined to distinguish banked transfers from current submissions, retain the total source-row count alongside every -1 case, and keep non-banked negative submission dates out of confirmed current-result coverage. Its candidate denominator now separates: registration by the due day without a recorded withdrawal before it; withdrawal on the due day; registration after the due day; withdrawal before the due day; unknown registration day; and a Withdrawn final outcome with no usable unregistration day. The latter is not silently treated as continued enrollment. Current-result coverage counts only non-banked records with non-negative submission days.
+
+The P3.09 SQL contains five read-only SELECT statements and the seven required query headers. Static text checks found no persistent DDL/DML statements. The canonical runner accepts P3.09. Notebook 11 parses as valid JSON, has 41 unique cell IDs, retains 76 output blocks, and includes the guarded P3.09 execution gate. These checks do not establish PostgreSQL syntax/runtime success; no local notebook or database execution is claimed.
+
+To avoid duplicating work, P3.09 result sets 3–5 now supersede a separate P3.05 fifth-result rerun by providing the richer -1 source-grain case list and total, all-negative-day breakdown, and assessment-level candidate denominator/result reconciliation. P3.02's accepted historical temporal distribution remains the baseline; its revised boundary sample is not being rerun without a specific unresolved question.
+
+The provisional stakeholder measures are documented as draft contracts: eligible learner count; current recorded submission coverage; on-time submission rate; pass rate among valid current scores; and banked-result share as a separate transfer-history measure. No metric is approved until P3.09 outputs and denominator reconciliation are reviewed.
+
+
+## Part 3 — P3.09 validation repair and P3.10 preparation
+
+The P3.09 Result Set 2 grain check in Notebook 11 omitted `deadline_timing_state`, although the canonical SQL groups by that dimension. The notebook validation key was corrected to include the fifth field. Existing saved outputs were not regenerated by the repository edit; local execution is required to refresh the validation result against the retained, hash-verified exports.
+
+P3.08 contained two decimal-score regular expressions with a double-escaped decimal point. Both were corrected to the intended literal decimal-point expression. The runner's query-ID pattern was generalized to accept two-digit IDs through P3.10.
+
+Added P3.10 as a read-only, case-level diagnostic for non-banked negative submission-day records. It compares each recorded negative relative submission day with the student's registration day and preserves unknown registration dates as a separate state. The expected 148 rows (130 below -1 plus 18 equal to -1) are derived from previously retained summaries and remain unverified until local execution.
+
+P3.09's five result sets were executed locally on 2026-11-27 and the eight aggregated/assessment-level evidence products are published. The corrected validation cell, P3.08, and P3.10 have not been executed locally as part of these repository changes. No database data, source_ref relation, working/derived object, or original RAW/STAGING data was modified. No Power BI or predictive work was started.
+
+
+## Part 3 — P3.10 notebook gate and assessment evidence review
+
+Added a guarded P3.10 execution/review section to Notebook 11. Its authorization flag defaults to False, it requires the P3.00/P3.07 gates, expects one result set, reports the case count and duplicate assessment-student key count, summarizes registration-versus-submission states, and displays only cases requiring review. The complete case-level export remains in the local ignored output directory.
+
+Reviewed the published P3.09 assessment catalogue, opportunity reconciliation, timing summary, and negative-day summary. The 13 known-due Exam items include three with recorded result rows (all DDD: 602, 968, and 524) and ten with no linked result rows (EEE, FFF, and GGG). Of 11 Exam items with unknown due days, three have linked result rows (747, 1,168, and 950) and eight have none. The source paper documents that exams with missing cut-off days occur during the final week of the presentation and that final-exam results are usually absent because they are used immediately for final marking; therefore missing result rows must not be described as confirmed non-participation.
+
+For current non-banked non-negative dated results with known due days, the timing distribution is: TMA 53.98% before, 29.19% on, and 16.82% after (n=97,010); CMA 51.14% before, 1.65% on, and 47.21% after (n=69,886). These are descriptive record-level distributions, not approved KPIs. They support keeping TMA and CMA timing separate.
+
+P3.10 and the corrected P3.09 validation cell have not been executed locally. No SQL runtime, database write, data cleaning, or derived table creation is claimed.
+
+
+## 2026-11-30 — P3.10 sentinel semantics, P3.11 withdrawal timing, and P3.08 banked separation
+
+P3.10 was refined after reviewing the distinction between negative relative-day offsets and the special `date_submitted=-1` state. The -1 rows are now explicitly classified as `SENTINEL_MINUS_ONE_NOT_COMPARABLE`; no registration, withdrawal, or due-date difference is computed from that sentinel. Other negative offsets retain case-level comparisons with registration day. The output also exposes withdrawal-before-submission status, days after registration, and days before due date, with NULL where comparison is not semantically valid.
+
+Added P3.11 to test the separate hypothesis concerning the 1,521 non-banked result rows that P3.09 reconciles to learners registered on/before the due day and withdrawn before it. The P3.11 cohort deliberately matches the P3.09 filters: non-banked result, non-negative integer submission day, known due day, known registration day no later than due day, and known unregistration day before due day. The expected cohort is exactly 1,521; any count mismatch or duplicate assessment-student key blocks interpretation. It classifies recorded submission as on/before or after unregistration. This remains a diagnostic comparison, not a correction to retrospective final outcomes or proof of administrative event time.
+
+P3.08 was refined to distinguish total assessment result rows, non-banked result rows, banked transfer rows, and other/unrecognized banked-state rows. The student-level non-banked result-row presence indicator counts non-banked result rows only; banked history is separately reported and does not inflate that count. It is not yet a confirmed current-submission measure because non-banked negative submission-day states remain under review. Score-state totals remain descriptive of all assessment result rows. P3.08 remains conditionally executable only if retained AN8.35/AN8.36 outputs do not already provide the required baseline at the correct grain and denominator.
+
+Notebook 11 now includes strict acceptance checks for 148 P3.10 rows and unique assessment-student keys, and for 1,521 P3.11 rows and unique assessment-student keys. Both execution flags default to False and both cells reuse hash-verified P3.00/P3.07 manifests. The runner accepts query IDs through P3.11.
+
+Documentation was refreshed: the Part 3 SQL README catalogue line break was repaired and P3.11 was added; the Part 3 plan marks older P3.00–P3.08 preparation statements as historical/superseded; the root README now reflects P3.09's executed evidence and P3.10/P3.11 pending local execution; Notebook 11's README entry describes the new review gates; and the progress ledger's current snapshot was updated. These repository edits are static changes only.
+
+**Execution boundary:** no P3.08, P3.10, or P3.11 SQL was executed locally in this update. No notebook cells were run locally. No database rows or schemas were modified; no `working`/`derived` objects, data-cleaning transformations, Power BI assets, or ML outputs were created. Local synchronization remains pending and must preserve the owner's existing Notebook 11 execution outputs.
+
+
+## 2026-12-05 — P3.08 baseline execution and P3.12/P3.13 preparation
+
+P3.08 was executed read-only against the isolated oulad_an8_work workspace. Its aggregate output is grouped by module-presentation and retrospective final_result; it contains no learner identifiers. All 19 validation checks passed. The output reconciles 32,593 registered student-presentations, 10,655,280 VLE rows, 39,605,099 clicks, 688,988 pre-course rows, 9,966,292 in-course rows, zero after-course/unclassified rows, and 173,912 assessment result rows. Score states reconcile to 173 missing, 329 observed zero, and 173,410 non-zero scores; 1,927 date_submitted=-1 rows remain visible. Aggregate evidence is retained under reports/evidence/AN8_P3_08/.
+
+P3.10/P3.11 execution evidence was reviewed from the repository. P3.10 returned 148 non-banked negative-day rows: 130 comparable values below -1 and 18 non-comparable -1 sentinels (11 CMA, 7 TMA). P3.11 returned the exact 1,521-row P3.09 cohort, partitioned into 969 submissions on/before recorded withdrawal and 552 after withdrawal. The 552 temporal conflicts include 252 CMA, 299 TMA, and one Exam record. Gap bands are 107 (1–7 days), 278 (8–30), 80 (31–90), and 87 (>90). These records do not establish which date is wrong or why. Aggregate evidence is retained under reports/evidence/AN8_P3_10_11/.
+
+Prepared P3.12 as a five-result-set read-only diagnostic. It reproduces the P3.11 cohort, separates result-row, learner-presentation, and distinct-student grains, compares retrospective outcomes by conflict status, and aggregates VLE rows/clicks after recorded withdrawal at learner-presentation grain before summarization. It retains source R0 activity multiplicity and does not deduplicate student_vle.
+
+Prepared P3.13 as a five-result-set read-only diagnostic. It reconciles per-assessment opportunity denominators and score states, presents threshold-40 scenarios with explicit valid-score denominators, and profiles the 18 non-banked -1 cases. The four BBB 2014J TMA cases with score 1 are checked explicitly. The query also reconciles all 173,912 assessment result rows, score partitions, banked states, 1,927 total -1 rows, and the 18 non-banked -1 rows.
+
+Extended scripts/run_part3.py and Notebook 11 to support P3.12/P3.13, including guarded execution flags (False by default), strict reconciliation checks, and privacy-safe aggregate evidence exports. Corrected the P3.10/P3.11 validation labels so a False stale flag is displayed as a current SQL hash match; the affected aggregate-export cell output was cleared and must be regenerated locally from retained frames. Static repository inspection does not establish PostgreSQL syntax/runtime success for P3.12/P3.13.
+
+No database data or schema was changed. No cleaning transformation, persistent derived object, KPI approval, Power BI work, or ML work occurred. Part 3 remains open until P3.12/P3.13 are executed and reviewed, their aggregate evidence is published, interpretations and metric contracts are updated, and PR #28 is fully reviewed.
+
+
+A separate calendar-date decision was also recorded for the later cleaning phase. The exact authoritative calendar_date field remains NULL unless a source-backed exact start date is obtained. A separate estimated_calendar_date may be created for cleaning only using declared first-of-month anchors: 2013B 2013-02-01, 2013J 2013-10-01, 2014B 2014-02-01, and 2014J 2014-10-01. Every estimate must carry is_estimated=TRUE, anchor_rule, and rule_version. The estimate is biased early by up to approximately 30 days and is restricted to cleaning and month/season grouping; it is not suitable for day-level joins or external event matching. Preserve relative-day offsets; retain -1 as non-comparable with no estimated calendar date. A mid-month sensitivity alternative may be tested later. This decision does not change P3.12/P3.13 and does not authorize a cleaning write.
+
+
+## 2026-12-06 — Review and correction of the P3.12/P3.13 preparation
+
+The committed branch was reviewed against the owner's local Notebook 11 (70 cells with outputs). The 81-cell repository notebook remains canonical; three cells had their outputs cleared on purpose, and all authorization flags default to False. A throwaway PostgreSQL instance with a small synthetic schema (no project data) was used to parse and run P3.12 and P3.13 read-only. P3.12 result set 5 failed because its row-grain branch referenced a status column that only existed in the learner-presentation branch; the query now joins to the status. P3.13 returned five result sets and every column used by the notebook checks. The README text for P3.12 result sets 3 and 4 in the export cell was corrected. Stale counts (77 cells) and statements that Part 3 was unexecuted were updated, and a stable cell ID replaced the positional reference to the P3.10/P3.11 export cell.
+
+Limits: these tests demonstrate syntax and wiring only. No project database was queried, no result for P3.12 or P3.13 is claimed, and no cleaning or merge occurred.
+
+## 2026-12-07 — AN8 Part 3 diagnostic closeout and P3.13 denominator reconciliation
+
+The retained Notebook 11 outputs and published aggregate evidence were reviewed after the owner executed P3.12 and P3.13 read-only against `oulad_an8_work` on 2026-12-06. This review did not reconnect to PostgreSQL or rerun SQL.
+
+P3.12 completed at 2026-12-06T18:25:52.631173Z in 28.693 seconds and returned five result sets (4, 4, 40, 37, and 6 rows). All 14 validation checks passed. Its exact P3.11 cohort contains 1,521 result rows (552 conflicts and 969 non-conflicts), 864 learner-presentations, and 842 distinct students. The status-level post-withdrawal activity summary reports 385 learner-presentations with recorded activity after withdrawal, 17,723 source activity rows, 64,674 clicks, and 3,063 active days. These counts retain source multiplicity and do not establish continued study or date correctness.
+
+P3.13 completed at 2026-12-06T18:54:34.637197Z in 12.572 seconds and returned six result sets (195, 48, 13, 9, 1, and 1 rows). The original validation REVIEW compared 229,057 candidate opportunities with 171,047 recorded result rows. Reconciliation of the 195-row P3.09 assessment-opportunity evidence established that 229,057 is the sum of `candidate_opportunity_denominator`, while 171,047 is the sum of `all_recorded_result_rows`. P3.13 independently reports 229,057 candidate opportunities. The sixth result set reports 32,593 registration rows and distinct keys, 32,593 student_info rows and distinct keys, 229,057 joined opportunity rows, 229,057 distinct opportunity keys, and zero fan-out.
+
+The P3.13 aggregate validation was corrected to compare the candidate-opportunity count with P3.09 and to classify 171,047 as the result-row reference. The published validation now contains 30 PASS checks, zero REVIEW, and zero FAIL. The legacy 58,010 difference is not a missing-result count or join-fan-out measure. The source-wide score partition remains 173,912 result rows: 1,909 banked, 172,003 non-banked, 173 missing scores, 329 observed zeros, 173,410 valid non-zero scores, and 1,927 minus-one records (1,909 banked and 18 non-banked).
+
+**Decision:** AN8 Part 3 is closed for its approved diagnostic scope. The closeout does not approve source changes, repeated-row deduplication, sentinel recoding, score imputation, production KPIs, persistent working/derived objects, Power BI, or machine learning. Controlled semantic cleaning and metric contracts remain separate downstream work. The original `oulad_analytics` database and RAW/QUALITY/STAGING layers remain unchanged.
+
