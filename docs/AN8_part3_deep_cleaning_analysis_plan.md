@@ -1,12 +1,22 @@
 # Part 3 — Deep Data Cleaning and Analytical Validation Plan
 
-**Status:** The isolated source import is complete. P3.00/P3.07 passed structural gates. P3.08 and P3.09–P3.11 have read-only execution evidence and aggregate reconciliation outputs. P3.12 and P3.13 are prepared read-only diagnostics awaiting local execution and review. No transformation or production metric is approved.
+**Status:** AN8 Part 3 diagnostic scope P3.00–P3.13 is closed following owner-executed read-only diagnostics, aggregate reconciliation, and documented interpretation. P3.12 has 14/14 PASS checks; P3.13 has 30/30 PASS checks after cross-query reconciliation with P3.09. No controlled cleaning transformation or production KPI has been applied or approved.
 **Dependency:** AN8 Part 2 evidence is retained in Notebook 10 and its CSV exports; Part 3 uses a separate Notebook 11 for Python analysis.  
 **Source preservation:** Original OULAD files and PostgreSQL RAW, QUALITY, and STAGING remain immutable.
 
 
 
-## Current execution checkpoint — 5 December 2026
+## Diagnostic closure checkpoint — 7 December 2026
+
+This checkpoint supersedes the preparation-only status statements in the historical 5 December checkpoint below.
+
+- **P3.12:** executed read-only on 2026-12-06 at 18:25:52 UTC (28.693 seconds). Five result sets returned 4, 4, 40, 37, and 6 rows. All 14 validation checks PASS. The 1,521 P3.11 result rows partition into 552 temporal conflicts and 969 non-conflicts across 864 learner-presentations and 842 distinct students. Post-withdrawal activity totals 17,723 source rows, 64,674 clicks, and 3,063 active days across 385 learner-presentations.
+- **P3.13:** executed read-only on 2026-12-06 at 18:54:34 UTC (12.572 seconds). Six result sets returned 195, 48, 13, 9, 1, and 1 rows. The corrected evidence validation has 30/30 PASS checks. Candidate opportunities total 229,057 and reconcile to P3.09; the join-cardinality diagnostic reports zero fan-out.
+- **Denominator correction:** 171,047 is the P3.09 sum of all_recorded_result_rows, not the candidate opportunity denominator. P3.09 and P3.13 independently report 229,057 candidate opportunities. The 58,010 arithmetic difference is not a missing-result count or join-fan-out measure.
+- **Notebook 11:** 83 cells, including the integrated closeout report. P3.13 execution/export logic now uses the P3.09 aggregate evidence for cross-query reconciliation. Stale outputs from the superseded REVIEW logic were cleared; the six SQL result sets remain published as aggregate CSV evidence.
+- **Decision:** AN8 Part 3 is closed for the approved diagnostic scope. The closeout does not authorize cleaning, imputation, source-row deletion, production KPI approval, persistent working/derived objects, Power BI, or ML. The next workstream is controlled semantic cleaning under a separately reviewed transformation plan.
+
+## Historical execution checkpoint — 5 December 2026
 
 This checkpoint supersedes older preparation-only status statements below where they conflict with the current repository evidence.
 
@@ -40,7 +50,7 @@ The current work builds on the following completed analytical stages; their save
 | AN7 | Outcome associations across 22 presentations; binary and ordinal analyses with sensitivity outputs. | Analytically closed; observational, not causal or predictive |
 | AN8 Part 1 | Validated cohort and source reconciliation: 32,593 student-presentations, 10,655,280 VLE rows, 39,605,099 clicks, and in-/pre-course activity partitions. | Complete |
 | AN8 Part 2 | 15 query records, 17 CSV result sets, 37,584 exported rows, six passing gates, zero export errors; Notebook 10 Sections 19–21 retain the integrated review. | Complete and merged into main |
-| AN8 Part 3 | Source-semantic diagnostics, controlled transformations, row/key impact, and metric/reporting contracts. | Diagnostics executed; semantic gates under review |
+| AN8 Part 3 | Source-semantic diagnostics, controlled transformations, row/key impact, and metric/reporting contracts. | Diagnostic scope closed; controlled cleaning and metric contracts remain pending |
 
 The validated analytical grain for student context is the student-presentation key: `(code_module, code_presentation, id_student)`. Assessment analysis uses the student-assessment opportunity grain. A student may appear in multiple presentations; counts must not be described as unique people unless deduplicated at that separate grain.
 
@@ -220,7 +230,7 @@ Part 3 closes when:
 
 1. Source import and P3.00 reconciliation pass.
 2. Key/grain/join checks are reviewed and unexplained fan-out is resolved or explicitly bounded.
-3. P3.12 and P3.13 execute read-only with current SQL hashes; their row counts, grains, source totals, and result-set reconciliations pass.
+3. P3.12 and P3.13 have been executed read-only; their result-set counts, grains, source totals, aggregate-only publication gates, and cross-query opportunity reconciliation pass.
 4. Interpretations for withdrawal conflicts, post-withdrawal activity, eligible opportunities, score states, and threshold-40 scenarios are recorded with explicit denominators.
 5. Every accepted semantic rule has source evidence, a stable rule ID, preserved raw value, affected rows/keys, before/after impact, sensitivity alternatives, and reproducible implementation.
 6. Purpose-specific datasets reconcile to their declared grains and populations.
@@ -228,7 +238,7 @@ Part 3 closes when:
 8. The source-faithful and validated representations can be compared without changing cohort or definitions unintentionally.
 9. Reporting outputs are approved as the source for AN9 Power BI.
 
-Only after these conditions can Part 3 close and Power BI proceed. The separate Data Science / Machine Learning phase begins after Power BI; it is not part of this Part 3 workstream.
+The diagnostic conditions are now satisfied and Part 3 is closed for its approved scope. Controlled cleaning, metric contracts, curated reporting outputs, and Power BI remain downstream gates. The separate Data Science / Machine Learning phase begins after the analytical reporting phase; it is not part of this Part 3 workstream.
 
 ## 9. Source semantics and representation-first cleaning
 
@@ -389,6 +399,13 @@ The 2026-11-24 database preflight also verified:
 **Next local execution sequence:** create oulad_an8_work from a maintenance connection; create the four approved schemas and seven empty source_ref tables; run the guarded importer; execute P3.00 once; review its complete result sets; execute P3.07 as the key/join gate. Do not rerun the successful importer dry-run unless its inputs or code change.
 
 ## 13. AN8/Part 3 closure and branch integration gates
+
+### 13.1 Diagnostic closure — 7 December 2026
+
+P3.12 and P3.13 execution evidence is retained under `reports/evidence/AN8_P3_12/` and `reports/evidence/AN8_P3_13/`. P3.12 passed 14 validation checks; P3.13 passed 30 checks after its candidate-opportunity total was reconciled to the P3.09 evidence. The 171,047 P3.09 result-row total is distinct from the 229,057 candidate-opportunity denominator. The latter matches P3.13, with zero observed join fan-out.
+
+**Closure decision:** Part 3 diagnostic analysis is complete within its approved scope. The next workstream is controlled semantic cleaning. No cleaning transformations, persistent analytical objects, production KPIs, or reporting marts are included in this closure. The original `oulad_analytics` database and its RAW, QUALITY, and STAGING layers remain protected.
+
 
 **Historical integration note:** Part 2 was merged through PR #27 and the initial Part 3 package was created from that integration point. Branch names and commit identifiers in this historical note are not current-state instructions. Subsequent Part 3 execution and evidence are recorded below; inspect the live repository, default branch, active PRs, and local manifests before resuming.
 
