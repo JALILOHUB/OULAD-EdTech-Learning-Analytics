@@ -31,7 +31,7 @@ Official OULAD source → Python source acquisition and profiling → PostgreSQL
 - `sql/01_raw/` — RAW table definitions and source loading.
 - `sql/02_quality/` — data-quality checks, repeated-record characterization, and results registry.
 - `sql/03_staging/` — typed STAGING creation and integrity validation.
-- `sql/04_analytics/` — executed and reviewed WO-1, WO-2, AN5, AN6, and AN7 investigations; AN8.01–AN8.04, AN8.10–AN8.12, AN8.20, and AN8.30–AN8.36 have been executed locally; 17 CSV result sets and integrated diagnostics are retained in Notebook 10. Part 3 semantic validation remains planned and unexecuted.
+- `sql/04_analytics/` — executed and reviewed WO-1, WO-2, AN5, AN6, and AN7 investigations; AN8.01–AN8.04, AN8.10–AN8.12, AN8.20, and AN8.30–AN8.36 have been executed locally; 17 CSV result sets and integrated diagnostics are retained in Notebook 10. Part 3 diagnostic validation P3.00–P3.13 is closed within its documented scope; controlled semantic cleaning remains separate and has not started.
 - `sql/05_marts/` and `sql/06_kpis/` — reserved for validated reporting marts and approved KPI definitions; neither layer is implemented yet.
 - `src/` — shared Python database execution support and project utilities; source acquisition, profiling, and quality workflows are also documented in notebooks.
 - `scripts/` — command-line orchestration utilities, including the guarded Part 3 source importer and isolated read-only P3 query runner.
@@ -52,9 +52,9 @@ The UCI Machine Learning Repository Dataset 349 was used for reproducible acquis
 
 ## Current status
 
-**Last updated:** 5 December 2026
+**Last updated:** 7 December 2026
 
-The PostgreSQL RAW, QUALITY, and STAGING engineering foundation is complete within its documented scope. WO-1 and WO-2 are complete within their approved investigative scopes. AN5 — Engagement Sensitivity, AN6 — Recorded VLE Activity Patterns, and AN7 — Outcome Associations are closed within their documented scopes. AN8 Part 3 is in its final diagnostic-validation stage; controlled cleaning has not started.
+The PostgreSQL RAW, QUALITY, and STAGING engineering foundation is complete within its documented scope. WO-1 and WO-2 are complete within their approved investigative scopes. AN5 — Engagement Sensitivity, AN6 — Recorded VLE Activity Patterns, and AN7 — Outcome Associations are closed within their documented scopes. AN8 Part 3 diagnostic validation is closed within its documented scope; controlled semantic cleaning has not started.
 
 - Seven RAW and seven typed STAGING tables remain preserved. The historical 29-test quality registry records 25 PASS, 4 REVIEW, and 0 FAIL; its historical executed_at values remain NULL.
 - The repeated `student_vle` candidate key remains non-unique. No source rows were deleted, deduplicated, or aggregated.
@@ -64,6 +64,7 @@ The PostgreSQL RAW, QUALITY, and STAGING engineering foundation is complete with
 - **P3.08 executed and reconciled:** 19 validation checks PASS. The baseline covers 32,593 registered student-presentations, 10,655,280 VLE rows, 39,605,099 clicks, 688,988 pre-course rows, 9,966,292 in-course rows, and 173,912 assessment results. The result states include 173 missing scores, 329 observed zeros, 173,410 non-zero scores, and 1,927 `date_submitted=-1` records. Aggregate evidence is published under `reports/evidence/AN8_P3_08/`.
 - **P3.10 executed:** 148 non-banked negative-day result rows comprise 130 comparable values below -1 and 18 non-comparable -1 sentinels. No sentinel is converted to zero or compared as a real day.
 - **P3.11 executed:** among 1,521 eligible result rows, 969 (63.71%) were recorded on/before withdrawal and 552 (36.29%) after withdrawal. The 552 are temporal conflicts, not proof that either date is wrong. CMA contributes 252/1,176, TMA 299/344, and Exam one record only. Four 2014J presentations account for 355/552 conflicts. Aggregate evidence is published under `reports/evidence/AN8_P3_10_11/`.
-- **P3.12 and P3.13 are prepared, not executed.** P3.12 profiles the 552 conflicts at result-row, learner-presentation, and distinct-student grains and tests for VLE activity after recorded withdrawal. P3.13 reconciles per-assessment opportunities, score states, and threshold-40 scenarios, including the 18 non-banked -1 cases.
-- Notebook 11 and the read-only runner now include guarded P3.12/P3.13 execution cells. Both authorizations default to False; P3.12 is a high-runtime VLE scan and must run alone. No SQL runtime result is claimed for either query.
-- No semantic cleaning, deletion, imputation, persistent `working`/`derived` object creation, Power BI implementation, or predictive modelling is claimed. Preserve `oulad_analytics`, RAW, QUALITY, and STAGING. AN9 remains blocked until P3.12/P3.13 are reviewed, transformation contracts are approved, and curated reporting outputs are validated.
+- **P3.12 executed and reconciled:** five read-only result sets and 14/14 validation checks PASS. The exact 1,521 P3.11 result rows partition into 552 temporal conflicts and 969 non-conflicts across 864 learner-presentations and 842 distinct students. Post-withdrawal activity remains descriptive and retains source multiplicity.
+- **P3.13 executed and reconciled:** six read-only result sets and 30/30 aggregate validation checks PASS after cross-query reconciliation. The 229,057 candidate opportunities match P3.09; the join-cardinality diagnostic reports zero fan-out. The 171,047 figure is the P3.09 recorded-result-row total, not the opportunity denominator.
+- The 40-point threshold remains a sensitivity scenario. The candidate opportunity count is not an approved production KPI until its eligibility semantics and reporting contract are formally defined.
+- No semantic cleaning, deletion, imputation, persistent `working`/`derived` object creation, Power BI implementation, or predictive modelling is claimed. Preserve `oulad_analytics`, RAW, QUALITY, and STAGING. AN9 remains gated until controlled transformations, metric contracts, and curated reporting outputs are validated.
