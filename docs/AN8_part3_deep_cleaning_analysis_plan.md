@@ -406,6 +406,8 @@ P3.12 and P3.13 execution evidence is retained under `reports/evidence/AN8_P3_12
 
 **Closure decision:** Part 3 diagnostic analysis is complete within its approved scope. The next workstream is controlled semantic cleaning. No cleaning transformations, persistent analytical objects, production KPIs, or reporting marts are included in this closure. The original `oulad_analytics` database and its RAW, QUALITY, and STAGING layers remain protected.
 
+**Repository integration:** PR #28 was merged into `main` on 2026-12-07 (merge commit `8a85f2a31a1459a5196cf59fbe2cc5f76e766c9d`). The separate `feat/an8-part3-semantic-cleaning` branch was not modified; its current divergence from `main` must be reviewed before the next workstream begins.
+
 
 **Historical integration note:** Part 2 was merged through PR #27 and the initial Part 3 package was created from that integration point. Branch names and commit identifiers in this historical note are not current-state instructions. Subsequent Part 3 execution and evidence are recorded below; inspect the live repository, default branch, active PRs, and local manifests before resuming.
 
