@@ -21,10 +21,11 @@ Opportunity fan-out arithmetic,0,0,PASS,Excess rows must equal joined rows minus
 Opportunity fan-out interpretation,0,0,PASS,Zero indicates no observed fan-out. A positive value requires investigation before denominator approval.
 Registration duplicate-key profile,duplicate_keys=0; excess_rows=0,Diagnostic values retained,PASS,"Registration multiplicity is reported, not silently deduplicated."
 Student_info duplicate-key profile,duplicate_keys=0; excess_rows=0,Diagnostic values retained,PASS,Student_info multiplicity is reported separately.
-Historical opportunity reference comparison,observed=229057; difference=58010,Historical reference=171047,REVIEW,Historical reference comparison only. A match does not independently validate the denominator.
+P3.09 opportunity denominator reconciliation,229057,229057,PASS,P3.13 candidate opportunities match the P3.09 candidate_opportunity_denominator sum across 195 known-due assessments.
 Result set 1 contains no learner identifiers,True,True,PASS,Aggregate-only publication gate.
 Result set 2 contains no learner identifiers,True,True,PASS,Aggregate-only publication gate.
 Result set 3 contains no learner identifiers,True,True,PASS,Aggregate-only publication gate.
 Result set 4 contains no learner identifiers,True,True,PASS,Aggregate-only publication gate.
 Result set 5 contains no learner identifiers,True,True,PASS,Aggregate-only publication gate.
 Result set 6 contains no learner identifiers,True,True,PASS,Aggregate-only publication gate.
+P3.09 result-row reference classification,"result_rows=171047; candidate_opportunities=229057; legacy_difference=58010","result_rows=171047; candidate_opportunities=229057; difference=58010",PASS,171047 is the P3.09 all_recorded_result_rows total and is not the opportunity denominator; the legacy difference is not join fan-out.
