@@ -818,3 +818,10 @@ The P3.13 aggregate validation was corrected to compare the candidate-opportunit
 
 **Decision:** AN8 Part 3 is closed for its approved diagnostic scope. The closeout does not approve source changes, repeated-row deduplication, sentinel recoding, score imputation, production KPIs, persistent working/derived objects, Power BI, or machine learning. Controlled semantic cleaning and metric contracts remain separate downstream work. The original `oulad_analytics` database and RAW/QUALITY/STAGING layers remain unchanged.
 
+## 2026-12-07 — PR #28 merged into main
+
+PR #28 (`Interpret AN8 Part 3 diagnostics and tighten temporal and sentinel gates`) was retargeted from `feat/an8-part3-semantic-cleaning` to the repository default branch `main`, marked ready for review, and merged successfully on 2026-12-07 at 17:59:25 UTC.
+
+Merge commit: `8a85f2a31a1459a5196cf59fbe2cc5f76e766c9d`.
+
+The merge integrated the Part 3 diagnostic foundation, retained P3.08–P3.13 aggregate evidence, the corrected P3.13 opportunity reconciliation, the final Notebook 11 closeout report, and the associated documentation. No controlled semantic-cleaning transformation or persistent analytical object was introduced. The separate `feat/an8-part3-semantic-cleaning` branch was left unchanged for a later divergence review.
