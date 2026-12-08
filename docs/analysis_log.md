@@ -825,3 +825,17 @@ PR #28 (`Interpret AN8 Part 3 diagnostics and tighten temporal and sentinel gate
 Merge commit: `8a85f2a31a1459a5196cf59fbe2cc5f76e766c9d`.
 
 The merge integrated the Part 3 diagnostic foundation, retained P3.08–P3.13 aggregate evidence, the corrected P3.13 opportunity reconciliation, the final Notebook 11 closeout report, and the associated documentation. No controlled semantic-cleaning transformation or persistent analytical object was introduced. The separate `feat/an8-part3-semantic-cleaning` branch was left unchanged for a later divergence review.
+
+## 2026-12-08 — P3.13 export review, Notebook 11 interpretation, and AN8 Part 3 documentation closeout
+
+The owner synchronized the completed Notebook 11 and P3.13 evidence files to `main`. The repository history records the notebook update in commit `c78d801fd39d182b0bc555e669e31d19a190aa98` and the P3.13 evidence update in commit `48715f00308d33a2bbe1ecee082c213dbe06a0dd`. The owner-returned PowerShell output confirms that local `main` and `origin/main` were aligned at the latter commit and the working tree was clean at that checkpoint.
+
+Notebook 11 contains 83 cells and 39 code cells. The retained P3.13 execution cell has execution count 3; the Python-only aggregate export cell has execution count 4 and saved output. Its output reports six result sets, 30 validation checks (30 PASS, 0 REVIEW, 0 FAIL), 229,057 joined opportunity rows, 229,057 distinct opportunity keys, and zero fan-out. The export cell reads retained result frames and the published P3.09 aggregate CSV; it does not connect to PostgreSQL or execute SQL.
+
+The six P3.13 result-set CSVs, the 30-row validation CSV, the P3.13 evidence README, and the 195-row P3.09 assessment-opportunity reconciliation were independently inspected in the published repository. The six result-set files contain 195, 48, 13, 9, 1, and 1 data rows respectively. Their headers contain neither `id_student` nor `student_id`. All 30 validation statuses are PASS. The P3.09 totals reconcile to 229,057 candidate opportunities and 171,047 recorded result rows. The latter is not the opportunity denominator; the 58,010 arithmetic difference is not a missing-result count or join-fan-out measure.
+
+Notebook 11's P3.13 interpretation now distinguishes the five analytical result sets from the sixth join-cardinality control. The first five remain the analytical interpretation and visualization targets; the sixth validates registration/profile multiplicity and opportunity join cardinality and is not an educational KPI or independent chart target. The closeout wording records the successful Python export separately from the earlier SQL execution.
+
+**Decision:** AN8 Part 3 is closed for its approved diagnostic scope. This closure does not authorize cleaning, source mutation, deduplication, sentinel recoding, score imputation, persistent working/derived objects, production KPI approval, Power BI implementation, or machine learning. AN9 is the next separately planned controlled semantic-cleaning and analysis phase, using the existing `oulad_an8_work` database. No new database will be created. The actual database structure must be inspected and the detailed AN9 plan agreed before any persistent change.
+
+The executed P3.13 SQL file and its execution fingerprint were not modified. No SQL was rerun, no database connection was opened during this documentation review, and no database object or source data was changed.
