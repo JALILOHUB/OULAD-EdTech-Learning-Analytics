@@ -22,20 +22,18 @@ This export cell does not connect to PostgreSQL or execute SQL.
 
 ## Validation
 
-The published validation report contains 30 checks, all PASS. It checks
-source totals, score-state partitions, assessment grain, sentinel
-reconciliation, opportunity roll-ups, join cardinality, cross-query
-reconciliation with P3.09, and aggregate-only publication safety.
+The 30-check validation report covers source totals, score-state partitions,
+assessment grain, sentinel reconciliation, opportunity roll-ups, join
+cardinality, cross-query reconciliation with P3.09, and aggregate-only
+publication safety. All 30 checks must pass before evidence is accepted.
 
-The earlier REVIEW compared unlike measures. The P3.09 total of 171,047
-is all_recorded_result_rows, while the P3.09 candidate_opportunity_denominator
-and P3.13 candidate_opportunities both total 229,057. The P3.13 cardinality
-diagnostic reports 229,057 joined rows, 229,057 distinct opportunity keys,
-and zero fan-out. The legacy difference of 58,010 is not a missing-result
-count or a join-fan-out measure.
+The 171,047 P3.09 value is the total of all_recorded_result_rows.
+The P3.09 candidate_opportunity_denominator and P3.13 candidate_opportunities
+both total 229,057. These are different measures and must not be compared
+as if they shared a denominator.
 
-PASS indicates a successful validation check. REVIEW requires interpretation;
-FAIL blocks evidence export.
+PASS indicates a successful validation check.
+REVIEW requires interpretation; FAIL blocks evidence export.
 
 ## Interpretation limits
 
@@ -50,9 +48,9 @@ and differs from the non-negative-date-confirmed rate.
 The threshold is an analytical scenario, not a universal grading rule.
 
 The 229,057 candidate opportunities reconcile across P3.09 and P3.13,
-and no join fan-out was observed. The count remains a candidate analytical
-denominator rather than an approved production KPI until its eligibility
-semantics are captured in a metric contract.
+and the join-cardinality diagnostic reports zero fan-out. The count remains
+a candidate analytical denominator, not an approved production KPI; its
+eligibility semantics still require a metric contract.
 
 A positive fan-out difference indicates excess joined rows relative
 to distinct assessment-student opportunity keys.
