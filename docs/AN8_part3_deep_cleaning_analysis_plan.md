@@ -1,20 +1,22 @@
 # Part 3 — Deep Data Cleaning and Analytical Validation Plan
 
-**Status:** AN8 Part 3 diagnostic scope P3.00–P3.13 is closed following owner-executed read-only diagnostics, aggregate reconciliation, and documented interpretation. P3.12 has 14/14 PASS checks; P3.13 has 30/30 PASS checks after cross-query reconciliation with P3.09. No controlled cleaning transformation or production KPI has been applied or approved.
+**Status:** AN8 Part 3 diagnostic scope P3.00–P3.13 is closed following owner-executed read-only diagnostics, aggregate reconciliation, interpretation, and publication review. P3.12 has 14/14 PASS checks; P3.13 has 30/30 PASS checks. The six P3.13 result sets and validation CSV were independently inspected in the synchronized repository, and the Python-only export output is retained in Notebook 11. No controlled cleaning transformation or production KPI has been applied or approved.
 **Dependency:** AN8 Part 2 evidence is retained in Notebook 10 and its CSV exports; Part 3 uses a separate Notebook 11 for Python analysis.  
 **Source preservation:** Original OULAD files and PostgreSQL RAW, QUALITY, and STAGING remain immutable.
+**AN9 boundary:** AN9 has not started. Its detailed plan must be agreed before a dedicated AN9 branch is created. No AN9 cleaning, analysis execution, or persistent database change is included in this AN8 closeout.
 
 
 
-## Diagnostic closure checkpoint — 7 December 2026
+## Diagnostic closure and evidence-publication checkpoint — 8 December 2026
 
 This checkpoint supersedes the preparation-only status statements in the historical 5 December checkpoint below.
 
 - **P3.12:** executed read-only on 2026-12-06 at 18:25:52 UTC (28.693 seconds). Five result sets returned 4, 4, 40, 37, and 6 rows. All 14 validation checks PASS. The 1,521 P3.11 result rows partition into 552 temporal conflicts and 969 non-conflicts across 864 learner-presentations and 842 distinct students. Post-withdrawal activity totals 17,723 source rows, 64,674 clicks, and 3,063 active days across 385 learner-presentations.
 - **P3.13:** executed read-only on 2026-12-06 at 18:54:34 UTC (12.572 seconds). Six result sets returned 195, 48, 13, 9, 1, and 1 rows. The corrected evidence validation has 30/30 PASS checks. Candidate opportunities total 229,057 and reconcile to P3.09; the join-cardinality diagnostic reports zero fan-out.
 - **Denominator correction:** 171,047 is the P3.09 sum of all_recorded_result_rows, not the candidate opportunity denominator. P3.09 and P3.13 independently report 229,057 candidate opportunities. The 58,010 arithmetic difference is not a missing-result count or join-fan-out measure.
-- **Notebook 11:** 83 cells, including the integrated closeout report. P3.13 execution/export logic now uses the P3.09 aggregate evidence for cross-query reconciliation. Stale outputs from the superseded REVIEW logic were cleared; the six SQL result sets remain published as aggregate CSV evidence.
-- **Decision:** AN8 Part 3 is closed for the approved diagnostic scope. The closeout does not authorize cleaning, imputation, source-row deletion, production KPI approval, persistent working/derived objects, Power BI, or ML. The next workstream is controlled semantic cleaning under a separately reviewed transformation plan.
+- **Notebook 11:** 83 cells. The P3.13 execution cell retains its owner-executed SQL output; the Python-only export cell has a saved successful output. The export reports six result sets, 30 PASS checks, 229,057 joined rows, 229,057 distinct opportunity keys, and zero fan-out. It performs no database connection or SQL execution.
+- **Evidence review:** all six published P3.13 result-set CSVs, the 30-row validation CSV, the P3.13 README, and the P3.09 assessment-opportunity reconciliation were inspected in the synchronized repository. All six result-set headers are aggregate-only and contain no learner identifier columns.
+- **Decision:** AN8 Part 3 is closed for the approved diagnostic scope. AN9 is the next, separately planned controlled semantic-cleaning and analysis phase on the existing `oulad_an8_work` database. This plan update does not authorize AN9 execution or persistent database changes.
 
 ## Historical execution checkpoint — 5 December 2026
 
@@ -61,7 +63,7 @@ Key unresolved evidence carried into Part 3:
 - The 18 non-banked `date_submitted = -1` records remain unresolved; 1,909 additional -1 rows are banked transfers and must not be treated as current submissions.
 - R0 remains the source-faithful activity baseline. R1 and R2 are sensitivity scenarios, not approved source corrections.
 
-**Downstream sequence:** complete and validate AN8 Part 3 and its metric/reporting contracts; then build AN9 Power BI from approved reporting outputs; then complete the final evidence-based analytical report. Prediction and machine learning belong to a separate Data Science phase after Power BI and are outside the current AN8 scope.
+**Downstream sequence:** AN8 Part 3 diagnostic scope is closed. AN9 is controlled semantic cleaning and analysis on the existing `oulad_an8_work` database. Metric contracts and curated reporting outputs follow the approved AN9 transformations. Power BI follows validated reporting outputs; its stage identifier will be confirmed separately. The final evidence-based analytical report follows reporting validation. Prediction and machine learning belong to a separate Data Science phase after analytical-phase exit criteria are met.
 
 
 ## 2. Entry gate
@@ -210,7 +212,7 @@ The order intentionally places P3.07 before cross-domain diagnostics. Its activi
 - Purpose-specific derived datasets and export manifests, with no raw data committed.
 - Before/after reconciliation of rows, keys, missingness, denominators, and metric impact for every accepted transformation.
 - Updated data dictionary, analysis log, progress ledger, and Part 3 findings report.
-- Approved metric contracts and reporting-source specification for AN9 Power BI.
+- Approved metric contracts and reporting-source specification for the downstream Power BI stage.
 - Power BI readiness gate based on validated reporting outputs.
 
 ## 7. Explicit non-goals
@@ -236,7 +238,7 @@ Part 3 closes when:
 6. Purpose-specific datasets reconcile to their declared grains and populations.
 7. Metric contracts define question, grain, cohort, numerator, denominator, time basis, missing/zero handling, scenario, lineage, and limitations.
 8. The source-faithful and validated representations can be compared without changing cohort or definitions unintentionally.
-9. Reporting outputs are approved as the source for AN9 Power BI.
+9. Reporting outputs are approved as the source for the downstream Power BI stage.
 
 The diagnostic conditions are now satisfied and Part 3 is closed for its approved scope. Controlled cleaning, metric contracts, curated reporting outputs, and Power BI remain downstream gates. The separate Data Science / Machine Learning phase begins after the analytical reporting phase; it is not part of this Part 3 workstream.
 
@@ -340,18 +342,15 @@ At each approved full-snapshot checkpoint:
 
 Do not use a mutable folder named only `latest` as the sole backup.
 
-### 10.3 Isolated PostgreSQL work database
+### 10.3 Existing PostgreSQL work database — current decision
 
-The proposed database name is `oulad_an8_work`, separate from `oulad_analytics`. It has not been created. Its proposed schemas are:
+`oulad_an8_work` already exists and is the designated database for AN9 controlled semantic cleaning and analysis. This decision supersedes the earlier proposal to create a separate `oulad_an8_clean` database.
 
-- `source_ref`: source-faithful imported working-copy tables.
-- `working`: typed/normalized representations with original source fields retained.
-- `audit`: transformation register, row/key impact, and validation results.
-- `derived`: purpose-specific analytical outputs and feature-ready tables.
+Do not create, recreate, copy, or rename a database for AN9. Before proposing transformations, inspect the actual schemas, tables, columns, row counts, keys, constraints, indexes, and existing audit/derived objects in `oulad_an8_work`. Do not assume that `working`, `audit`, or `derived` schemas already exist. The source-faithful `source_ref` representation, where verified, remains the lineage and recovery reference.
 
-The owner has separately approved proceeding with creation of this isolated work database and a source-faithful import from `data/working/raw/`. This approval does not authorize any modification to `oulad_analytics`, RAW, QUALITY, or STAGING, nor any index, cleaning transformation, or derived persistent object. The source database remains read-only.
+No persistent object may be created or altered until the actual structure has been inspected, the first AN9 work order and SQL have been reviewed, and the user has explicitly approved the proposed database changes. The original `oulad_analytics` database and its RAW, QUALITY, and STAGING layers remain protected.
 
-## 11. Educational reporting and AN9 design proposal
+## 11. AN9 controlled-cleaning and educational comparison design
 
 AN9 should compare three clearly labelled analytical perspectives, not imply that a cleaned copy is automatically more truthful:
 
@@ -363,7 +362,7 @@ For every comparison, hold cohort, grain, denominator, presentation scope, time 
 
 The dashboards should prioritize educational questions: platform access and recorded participation, course persistence and withdrawal, assessment participation and score states, outcome distribution, pre-course access, resource use, and variation between module-presentations. Technical row/key reconciliation belongs in a methodology appendix, not as the main stakeholder narrative.
 
-The dashboard must not equate VLE activity with learning, interpret missing activity as non-study, present retrospective outcomes as early-warning predictions, or claim that cleaning caused better student outcomes. No dashboard implementation begins until Part 3 metric contracts and the reporting-source design are approved.
+The dashboard must not equate VLE activity with learning, interpret missing activity as non-study, present retrospective outcomes as early-warning predictions, or claim that cleaning caused better student outcomes. No dashboard implementation begins until AN9 transformations are validated, metric contracts and reporting sources are approved, and reporting outputs reconcile.
 
 ## 12. Part 3 query and execution plan
 
