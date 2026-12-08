@@ -1195,4 +1195,26 @@ Wait for local synchronization and explicit confirmation of the branch/files. Th
 - **Repository checkpoint before this documentation refresh:** owner-returned PowerShell output confirms local `main` and `origin/main` at `48715f00308d33a2bbe1ecee082c213dbe06a0dd`, with a clean working tree. Notebook and P3.13 evidence commits are recorded above.
 - **Files in this documentation refresh:** Notebook 11 interpretation/closeout; P3.13 evidence README; Part 3 plan; analysis log; progress ledger; analytics SQL README; Part 3 SQL README; architecture; notebooks README. No new documentation file is required.
 - **Publication backlog:** no Power BI dashboard, final analytical report, root README redesign, visualization inventory, or LinkedIn publication was produced in this work order. Portfolio publication remains approval-gated.
-- **Next work order:** finish and verify this documentation refresh on `main`; then prepare the detailed AN9 plan for review. After agreement, create a dedicated AN9 branch and begin with read-only inspection of the existing `oulad_an8_work` schemas, tables, keys, row counts, and audit structures. No persistent change before explicit approval.
+- **Next work order:** prepare the detailed AN9 controlled-cleaning and analysis plan for review. After agreement, create a dedicated AN9 branch and begin with read-only inspection of the existing `oulad_an8_work` schemas, tables, keys, row counts, and audit structures. No persistent change before explicit approval.
+
+## Documentation refresh verification — 2026-12-08
+
+The authorized documentation and Notebook 11 closeout refresh was applied directly to `main`. The updated paths are:
+
+- `notebooks/11_an8_part3_semantic_analysis.ipynb`
+- `reports/evidence/AN8_P3_13/README.md`
+- `docs/AN8_part3_deep_cleaning_analysis_plan.md`
+- `docs/analysis_log.md`
+- `docs/analysis_progress_ledger.md`
+- `sql/05_part3/README.md`
+- `sql/04_analytics/README.md`
+- `docs/architecture.md`
+- `notebooks/README.md`
+
+All nine paths were fetched again from `main` after the updates. Notebook JSON parsing passed; Notebook 11 remains at 83 cells and 39 code cells. The P3.13 execution and export cells retain execution counts 3 and 4 respectively, and the export output remains saved. The six P3.13 result-set CSVs retain row counts 195, 48, 13, 9, 1, and 1; the validation file retains 30 PASS, 0 REVIEW, and 0 FAIL. No learner identifier columns were found in the six result-set headers.
+
+The updated plan and architecture now identify AN9 as controlled semantic cleaning and analysis on the existing `oulad_an8_work` database. The obsolete proposal to create `oulad_an8_clean` is superseded. AN9 has not started; its detailed plan must be agreed before a dedicated branch is created.
+
+**Repository state:** the documentation refresh was committed directly to `main`; the latest verified repository head before this final ledger entry was `03e8431d87373e0f9c1870826779518005b0467d`. Local synchronization after these documentation commits has not yet been confirmed. The earlier clean local checkpoint at `48715f00308d33a2bbe1ecee082c213dbe06a0dd` predates this refresh and must not be described as the current local head.
+
+No SQL file, SQL execution fingerprint, database object, source data, RAW, QUALITY, STAGING, or `oulad_analytics` content was changed. No SQL was rerun and no database connection was opened.
