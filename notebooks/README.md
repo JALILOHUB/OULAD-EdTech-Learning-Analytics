@@ -92,7 +92,7 @@ AN7 is analytically closed for its approved observational scope. The notebook di
 
 ## Revised downstream sequence
 
-After the closed AN7 observational association workstream, the next stages are AN8 — Validated Metrics & Marts, AN9 — Power BI, AN10 — Predictive Readiness Gate, and AN11 — Consolidated Final Analytical Report. AN10 remains a readiness decision only; model training belongs to the separate Data Science / Machine Learning phase after analytical-phase exit criteria are met.
+After AN7, AN8 completed its validated extracts and Part 3 diagnostic scope. AN9 is the next controlled semantic-cleaning and analysis phase on the existing `oulad_an8_work` database. Metric contracts and curated reporting outputs follow approved AN9 transformations; Power BI follows those validated reporting outputs. The predictive-readiness gate and final report remain downstream roadmap items, and model training belongs to the separate Data Science / Machine Learning phase after analytical-phase exit criteria are met.
 
 
 ## AN8 — Validated Metrics and Curated Reporting Tables
@@ -149,6 +149,8 @@ P3.12 was executed read-only against `oulad_an8_work` on 2026-12-06 at 18:25:52 
 
 P3.13 was executed read-only against `oulad_an8_work` on 2026-12-06 at 18:54:34 UTC (12.572 seconds). Its six result sets contain 195, 48, 13, 9, 1, and 1 rows. The published validation file contains 30/30 PASS checks after reconciling the candidate opportunity denominator against P3.09. Both queries report 229,057 candidate opportunities; the cardinality diagnostic reports 229,057 joined rows, 229,057 distinct opportunity keys, and zero fan-out. The 171,047 historical reference is the P3.09 recorded-result-row total, not the opportunity denominator.
 
-The P3.13 execution and export cell sources were corrected to remove the false mismatch interpretation and to compare against the retained P3.09 aggregate CSV. Their previous saved outputs were cleared because they reflected the superseded comparison logic; the SQL execution itself is preserved by the six aggregate result-set CSVs, the corrected validation CSV, and the final closeout report. Running the revised P3.13 export cell only revalidates local aggregate evidence; it does not execute SQL.
+The P3.13 execution cell retains its owner-executed SQL output. The Python-only export cell was subsequently executed locally and its saved output is retained in the synchronized notebook (execution count 4). It reports six result sets, 30 validation checks (30 PASS, 0 REVIEW, 0 FAIL), 229,057 joined opportunity rows, 229,057 distinct opportunity keys, and zero fan-out. It reads retained result frames and the P3.09 aggregate CSV; it does not connect to PostgreSQL or execute SQL.
 
 AN8 Part 3 is closed for its approved diagnostic scope. No source data was modified, no repeated student_vle rows were deduplicated, no transformation was applied, and no production KPI, analytical mart, Power BI model, or ML feature was approved. Controlled semantic cleaning and metric-contract approval remain separate downstream work.
+
+The P3.13 interpretation cell explains the evolution from five analytical result sets to six total outputs. The first five remain the analytical interpretation and visualization targets; the sixth is a join-cardinality control and is not an educational KPI or separate chart target. The final closeout records the independently inspected aggregate evidence and keeps the AN9 cleaning workstream separate.
