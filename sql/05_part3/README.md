@@ -1,4 +1,4 @@
-# Part 3 — Source Semantics and Controlled Cleaning
+**Status:** AN8 Part 3 diagnostic scope P3.00–P3.13 is closed. P3.12 has five result sets and 14/14 validation checks PASS. P3.13 has six result sets (195, 48, 13, 9, 1, 1 rows) and 30/30 validation checks PASS. Its first five result sets are analytical outputs; the sixth is a join-cardinality control. The 229,057 candidate-opportunity total reconciles with P3.09, and the tested join has zero fan-out. No controlled cleaning transformation or production KPI is approved. AN9 cleaning is not started and will use the existing `oulad_an8_work` database after a separate plan is agreed.
 
 **Status:** P3.00/P3.07 passed the structural gates. P3.01–P3.06 retain reviewed diagnostic outputs; P3.02/P3.05 remain explicitly historical where current SQL-hash validation is not established. P3.08–P3.13 have reviewed read-only execution evidence and aggregate outputs. P3.12 has five result sets and 14/14 validation checks PASS. P3.13 has six result sets and 30/30 evidence-level validation checks PASS after reconciliation with P3.09. No controlled cleaning transformation or production KPI is approved. Notebook 11 is the primary auditable execution record.
 
@@ -51,19 +51,13 @@ All query files contain the required Question, Expectation, Grain, Source, Safet
 
 The owner verified the eight-file SHA-256 comparison and backup-manifest checks on 2026-11-22. The importer dry-run was subsequently executed successfully on 2026-11-24 using the project virtual environment. All seven CSV files passed SHA-256 and column-set validation. The dry-run did not connect to PostgreSQL or change any database.
 
-## Notebook-led setup and execution sequence
+## Notebook 11 — current execution and closeout boundary
 
-1. Synchronize `feat/an8-part3-diagnostic-interpretation` locally and open `notebooks/11_an8_part3_semantic_analysis.ipynb` in JupyterLab.
-2. Run the notebook's guarded setup cell. It checks for `oulad_an8_work`; it creates the database only if absent. It creates the four schemas and seven source tables only if the complete expected setup is absent. A complete existing setup is verified and skipped; partial or unexpected state stops without dropping or overwriting anything.
-3. Run the notebook's guarded import cell. It checks all seven table row counts. If every table is empty, it invokes the existing controlled importer from the notebook kernel. If all expected counts are already present, it skips import. Partial counts stop for inspection. The importer validates source hashes/headers and commits all seven CSVs in one transaction.
-4. Run the P3.00 notebook cell. It invokes the read-only runner against `oulad_an8_work`, captures the execution output, and stores complete CSV result sets plus a manifest under `outputs/an8/part3/`.
-5. Run the P3.00 validation cell. It checks the exact seven-table column inventory, all-TEXT types, exact row counts, and exact relation inventory. P3.07 is blocked unless this gate passes.
-6. Run P3.07 from its notebook cell. Review all three result sets before proceeding.
-7. Reuse the accepted P3.01/P3.03/P3.04/P3.06 evidence; do not rerun them for confirmation. P3.02/P3.05 are historical until their current SQL hashes are validated. Do not rerun P3.05 solely to obtain its fifth audit result: P3.09 now provides the fuller source-grain -1 case list, total count, negative-day breakdown, and assessment-level opportunity reconciliation. Run P3.09 for the assessment opportunity/temporal interpretation. Run P3.08 has been executed once and its 19-check aggregate reconciliation is published under `reports/evidence/AN8_P3_08/`; do not rerun it without a specific evidence discrepancy.
-8. Do not use Run All across setup, import, or query gates. Execute cells individually in order and retain the saved notebook outputs as the auditable record. The canonical SQL remains in this directory; the notebook invokes the runner rather than duplicating SQL text.
+Notebook 11 is the retained execution and interpretation record for AN8 Part 3. The P3.00 setup/import gates and P3.12/P3.13 SQL execution cells are historical execution controls, not instructions to repeat completed work. P3.12 and P3.13 have already been executed read-only against `oulad_an8_work`; their saved result sets and manifests remain the execution evidence.
 
-No manual Python code needs to be pasted into PowerShell or a terminal. The notebook kernel calls the existing importer and query runner as controlled subprocesses, captures their outputs, and retains the CSV/manifest evidence.
-The importer uses the existing local .env connection settings for host, port, user, and password, but hard-codes the target database name as oulad_an8_work; it deliberately ignores DB_NAME to prevent accidental connection to oulad_analytics. Empty CSV fields are retained as empty strings using the explicit COPY NULL marker \N; literal question-mark values are preserved. All imported columns are TEXT. The ZIP archive is not imported.
+Do not use Run All. Do not rerun P3.12 or P3.13, and do not rerun Notebook 11 cells 77 or 80 to refresh documentation. The P3.13 Python-only export cell has been executed and its output is retained; it validates and exports aggregate evidence without a database connection or SQL execution. The canonical SQL files remain the source of query definitions.
+
+AN9 is a separate controlled semantic-cleaning and analysis workstream. It will use the existing `oulad_an8_work` database. No database recreation or additional cleaning database is planned. Inspect the actual database structure and agree the detailed AN9 plan before proposing persistent transformations.
 
 **Execution boundary:** the owner-returned Notebook 11 outputs and published aggregate evidence confirm execution of the in-scope P3 diagnostics. The documentation closeout did not rerun SQL or modify the database. Database creation, source import, and the original RAW/QUALITY/STAGING layers remain protected.
 
