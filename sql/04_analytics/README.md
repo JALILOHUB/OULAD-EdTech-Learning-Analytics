@@ -1,4 +1,4 @@
-# Analytics SQL Layer
+**Current status:** WO-1, WO-2, AN5, AN6, AN7, and the AN8 Part 3 diagnostic scope are executed and closed within their approved boundaries. AN8 Part 3 P3.12 returned five result sets with 14/14 PASS checks; P3.13 returned six result sets with 30/30 PASS checks. The P3.13 opportunity denominator reconciles to 229,057 across P3.09/P3.13, with zero observed join fan-out. AN9 controlled semantic cleaning and analysis has not started and is planned for the existing `oulad_an8_work` database. No production analytics views, reporting marts, approved KPI contracts, Power BI dashboard, composite engagement score, or causal/predictive definitions are claimed.
 
 **Current status:** WO-1, WO-2, AN5, AN6, and AN7 read-only investigations are executed, reviewed, and documented in retained notebooks. AN5, AN6, and AN7 are closed within their approved scopes. The five AN7 investigations are integrated into `main`. No production analytics views, reporting marts, composite engagement score, or causal/predictive definitions have been approved or implemented. AN8 — Validated Metrics & Marts remains OPEN: AN8.01–AN8.04, AN8.10–AN8.12, AN8.20, and AN8.30–AN8.36 have been executed locally and reviewed through saved Notebook 10 outputs. Part 3 read-only semantic diagnostics P3.00–P3.11 (including the P3.08 baseline) are executed and reviewed, with aggregate evidence under `reports/evidence/`; P3.12/P3.13 are prepared but not executed, and no Part 3 cleaning has been run.
 
@@ -262,3 +262,11 @@ The canonical AN8 read-only SQL files and their intended scope are:
 **Execution status:** AN8.01–AN8.04, AN8.10–AN8.12, AN8.20, and AN8.30–AN8.36 have saved owner-executed evidence in Notebook 10. AN8.40–AN8.41 are readiness/contract investigations and do not deploy objects. Notebook 10 Sections 17–18 retain the CSV review and visualizations; Sections 19.01–19.07 have saved integrated diagnostic outputs; Section 20 records evidence-to-decision links; Section 21 summarizes educational findings.
 
 No production analytics views, indexes, marts, or KPI objects have been created. Part 3 must resolve source semantics and approve purpose-specific transformations before any persistent reporting deployment. Do not use Run All to repeat the notebook's historical database cells.
+
+## AN8 Part 3 diagnostic closeout
+
+P3.12 and P3.13 are completed read-only diagnostic investigations. P3.13 has six retained aggregate result sets; its first five are analytical interpretation/visualization targets, while the sixth is a join-cardinality control. The published P3.13 validation contains 30 PASS checks and no REVIEW or FAIL statuses. The six result-set exports contain no learner identifier columns.
+
+The candidate-opportunity total of 229,057 reconciles between P3.09 and P3.13. The separate 171,047 value is the P3.09 total of recorded result rows; the 58,010 arithmetic difference is not a missing-result count or fan-out. The P3.13 SQL file and executed fingerprint remain unchanged.
+
+AN9 controlled semantic cleaning and analysis is the next workstream. It will use the existing `oulad_an8_work` database after a detailed plan is agreed and the actual database structure is inspected. No new cleaning database is to be created. Curated reporting outputs and Power BI remain downstream of approved transformations and metric contracts.
