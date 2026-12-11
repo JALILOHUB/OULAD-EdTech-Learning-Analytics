@@ -52,9 +52,9 @@ The UCI Machine Learning Repository Dataset 349 was used for reproducible acquis
 
 ## Current status
 
-**Last updated:** 7 December 2026
+**Last updated:** 11 December 2026
 
-The PostgreSQL RAW, QUALITY, and STAGING engineering foundation is complete within its documented scope. WO-1 and WO-2 are complete within their approved investigative scopes. AN5 — Engagement Sensitivity, AN6 — Recorded VLE Activity Patterns, and AN7 — Outcome Associations are closed within their documented scopes. AN8 Part 3 diagnostic validation is closed within its documented scope; controlled semantic cleaning has not started.
+The PostgreSQL RAW, QUALITY, and STAGING engineering foundation is complete within its documented scope. WO-1 and WO-2 are complete within their approved investigative scopes. AN5 — Engagement Sensitivity, AN6 — Recorded VLE Activity Patterns, and AN7 — Outcome Associations are closed within their documented scopes. AN8 Part 3 diagnostic validation P3.00–P3.13 is closed within its documented scope. AN9 — controlled semantic cleaning and analysis — has not started.
 
 - Seven RAW and seven typed STAGING tables remain preserved. The historical 29-test quality registry records 25 PASS, 4 REVIEW, and 0 FAIL; its historical executed_at values remain NULL.
 - The repeated `student_vle` candidate key remains non-unique. No source rows were deleted, deduplicated, or aggregated.
@@ -65,6 +65,6 @@ The PostgreSQL RAW, QUALITY, and STAGING engineering foundation is complete with
 - **P3.10 executed:** 148 non-banked negative-day result rows comprise 130 comparable values below -1 and 18 non-comparable -1 sentinels. No sentinel is converted to zero or compared as a real day.
 - **P3.11 executed:** among 1,521 eligible result rows, 969 (63.71%) were recorded on/before withdrawal and 552 (36.29%) after withdrawal. The 552 are temporal conflicts, not proof that either date is wrong. CMA contributes 252/1,176, TMA 299/344, and Exam one record only. Four 2014J presentations account for 355/552 conflicts. Aggregate evidence is published under `reports/evidence/AN8_P3_10_11/`.
 - **P3.12 executed and reconciled:** five read-only result sets and 14/14 validation checks PASS. The exact 1,521 P3.11 result rows partition into 552 temporal conflicts and 969 non-conflicts across 864 learner-presentations and 842 distinct students. Post-withdrawal activity remains descriptive and retains source multiplicity.
-- **P3.13 executed and reconciled:** six read-only result sets and 30/30 aggregate validation checks PASS after cross-query reconciliation. The 229,057 candidate opportunities match P3.09; the join-cardinality diagnostic reports zero fan-out. The 171,047 figure is the P3.09 recorded-result-row total, not the opportunity denominator.
+- **P3.12/P3.13 closed:** P3.12 passed 14/14 validation checks; P3.13 passed 30/30 after cross-query reconciliation. P3.13's six result sets report 229,057 candidate opportunities, matching P3.09, and zero observed join fan-out. The 171,047 figure is the P3.09 recorded-result-row total, not the opportunity denominator. The 229,057 candidate count is not an approved production KPI.
 - The 40-point threshold remains a sensitivity scenario. The candidate opportunity count is not an approved production KPI until its eligibility semantics and reporting contract are formally defined.
-- No semantic cleaning, deletion, imputation, persistent `working`/`derived` object creation, Power BI implementation, or predictive modelling is claimed. Preserve `oulad_analytics`, RAW, QUALITY, and STAGING. AN9 remains gated until controlled transformations, metric contracts, and curated reporting outputs are validated.
+- No semantic cleaning, deletion, imputation, persistent `working`/`derived` object creation, Power BI implementation, or predictive modelling is claimed. AN8 Part 3 was diagnostic only. AN9 has not started; no AN9 transformation or persistent database change is claimed. Preserve `oulad_analytics`, RAW, QUALITY, and STAGING. Metric contracts and curated reporting outputs remain downstream approval gates.
