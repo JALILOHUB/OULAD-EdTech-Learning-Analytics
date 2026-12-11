@@ -157,6 +157,7 @@ The official OULAD data descriptor confirms that course-related date fields are 
 ## 12. AN9 educational reporting proposal
 
 AN9 is proposed to include three coordinated perspectives: (A) source-faithful baseline from the original raw source, (B) validated working representation, and (C) educational impact comparison. All comparisons must hold cohort, grain, denominator, presentation, time window, and metric definition constant or explicitly disclose the change. Dashboard implementation remains blocked until Part 3 metric contracts are approved.
+
 ## 13. AN8 Part 3 diagnostic closeout
 
 The diagnostic closeout is recorded in Notebook 11, Section 19, and in the Part 3 plan. The key validation outcomes are P3.08: 19/19 PASS; P3.12: 14/14 PASS; and P3.13: 30/30 PASS. The P3.13 six-result-set output reconciles 229,057 candidate opportunities to P3.09 and reports zero join fan-out. The 171,047 recorded-result-row total is a different measure; 229,057 remains a candidate denominator, not an approved KPI.

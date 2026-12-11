@@ -184,6 +184,7 @@ The relative-day integer must remain intact. A true calendar date can only be de
 ### Part 2 disposition
 
 The integrated descriptive review is complete within its current evidence scope. AN8 is still open: Part 3 must establish source semantics, build and validate purpose-specific derived representations, document every transformation and its impact, and produce metric contracts before curated reporting and Power BI are approved.
+
 ## 13. Subsequent Part 3 diagnostic closeout — 7 December 2026
 
 This section records the subsequent status of the Part 3 workstream; it does not rewrite the historical Part 2 findings or imply that the proposed transformations in Sections 10–11 were applied.
