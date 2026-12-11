@@ -184,3 +184,12 @@ The relative-day integer must remain intact. A true calendar date can only be de
 ### Part 2 disposition
 
 The integrated descriptive review is complete within its current evidence scope. AN8 is still open: Part 3 must establish source semantics, build and validate purpose-specific derived representations, document every transformation and its impact, and produce metric contracts before curated reporting and Power BI are approved.
+## 13. Subsequent Part 3 diagnostic closeout — 7 December 2026
+
+This section records the subsequent status of the Part 3 workstream; it does not rewrite the historical Part 2 findings or imply that the proposed transformations in Sections 10–11 were applied.
+
+AN8 Part 3 diagnostic scope P3.00–P3.13 was closed on 7 December 2026, as documented in Section 19 of `notebooks/11_an8_part3_semantic_analysis.ipynb` and the diagnostic closure checkpoint in `docs/AN8_part3_deep_cleaning_analysis_plan.md`. P3.12 passed 14/14 validation checks. P3.13 passed 30/30 aggregate validation checks after reconciliation with P3.09; the tested join reported zero fan-out.
+
+The reconciled candidate assessment-opportunity count is 229,057. It is a candidate denominator within the documented eligibility definition, not an approved production KPI. The 171,047 figure is the recorded-result-row total and must not be substituted for the candidate-opportunity denominator. The historical analytical findings and their limitations remain unchanged.
+
+**Current disposition:** Part 3 diagnostic work is closed; controlled semantic cleaning has not been performed. AN9 is the separately planned next phase and has not started. No source mutation, blanket deduplication, sentinel recoding, score imputation, persistent derived-object deployment, Power BI implementation, or model training is claimed by this report update. The original `oulad_analytics` database and RAW, QUALITY, and STAGING remain protected.

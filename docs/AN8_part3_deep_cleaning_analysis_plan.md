@@ -3,7 +3,7 @@
 **Status:** AN8 Part 3 diagnostic scope P3.00–P3.13 is closed following owner-executed read-only diagnostics, aggregate reconciliation, interpretation, and publication review. P3.12 has 14/14 PASS checks; P3.13 has 30/30 PASS checks. The six P3.13 result sets and validation CSV were independently inspected in the synchronized repository, and the Python-only export output is retained in Notebook 11. No controlled cleaning transformation or production KPI has been applied or approved.
 **Dependency:** AN8 Part 2 evidence is retained in Notebook 10 and its CSV exports; Part 3 uses a separate Notebook 11 for Python analysis.  
 **Source preservation:** Original OULAD files and PostgreSQL RAW, QUALITY, and STAGING remain immutable.
-**AN9 boundary:** AN9 has not started. Its detailed plan must be agreed before a dedicated AN9 branch is created. No AN9 cleaning, analysis execution, or persistent database change is included in this AN8 closeout.
+**AN9 boundary:** AN9 has not started. No AN9 branch has been created, and no AN9 cleaning, analysis execution, or persistent database change is included in this AN8 closeout. The detailed plan and first work order must be agreed before AN9 execution is authorized.
 
 
 
@@ -16,7 +16,7 @@ This checkpoint supersedes the preparation-only status statements in the histori
 - **Denominator correction:** 171,047 is the P3.09 sum of all_recorded_result_rows, not the candidate opportunity denominator. P3.09 and P3.13 independently report 229,057 candidate opportunities. The 58,010 arithmetic difference is not a missing-result count or join-fan-out measure.
 - **Notebook 11:** 83 cells. The P3.13 execution cell retains its owner-executed SQL output; the Python-only export cell has a saved successful output. The export reports six result sets, 30 PASS checks, 229,057 joined rows, 229,057 distinct opportunity keys, and zero fan-out. It performs no database connection or SQL execution.
 - **Evidence review:** all six published P3.13 result-set CSVs, the 30-row validation CSV, the P3.13 README, and the P3.09 assessment-opportunity reconciliation were inspected in the synchronized repository. All six result-set headers are aggregate-only and contain no learner identifier columns.
-- **Decision:** AN8 Part 3 is closed for the approved diagnostic scope. AN9 is the next, separately planned controlled semantic-cleaning and analysis phase on the existing `oulad_an8_work` database. This plan update does not authorize AN9 execution or persistent database changes.
+- **Decision:** AN8 Part 3 is closed for the approved diagnostic scope. AN9 is the next, separately planned controlled semantic-cleaning and analysis phase on the existing `oulad_an8_work` database, but AN9 has not started and no AN9 branch has been created. This plan update does not authorize AN9 execution or persistent database changes.
 
 ## Historical execution checkpoint — 5 December 2026
 

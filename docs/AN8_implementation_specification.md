@@ -146,12 +146,19 @@ Notebook 10 Sections 19.01–19.07 have saved execution counts 37–43 and retai
 
 The integrated findings distinguish 3,365 student-presentations with no activity row from 4,093 with no in-course activity; the difference of 728 remains a candidate pre-course-only group pending record-level verification. Four zero-inclusive activity measures each include 4,093 zero-valued student-presentations (12.56%). Exposure is known and positive for 32,548 records and unknown for 45. Assessment states retain separate opportunity, submission, NULL-score, observed-zero, and no-submission denominators.
 
-## 11. Part 3 semantic-cleaning direction
+## 11. Part 3 diagnostic disposition and controlled-cleaning boundary
 
-Part 3 is not a deletion-first or type-casting-only exercise. It must establish the source meaning of every field, inspect actual values and linked records, and then design a typed and semantically explicit representation. Original files and RAW/STAGING remain immutable. The active working copy and the proposed isolated `oulad_an8_work` database are separate from the current analytical database.
+The approved AN8 Part 3 diagnostic scope P3.00–P3.13 is closed. The work established source semantics, tested grain and join cardinality, reconciled temporal and assessment states, and documented the limits of the retained evidence. It did not apply cleaning transformations or create persistent analytical objects. Original OULAD files and PostgreSQL RAW, QUALITY, and STAGING remain immutable.
 
-The official OULAD data descriptor confirms that course-related date fields are day offsets from module-presentation start, with day 0 as the reference. Negative values are valid pre-start offsets. Exact calendar dates require an authoritative exact presentation-start date; a presentation code alone is insufficient. The `date_submitted=-1` interpretation remains an open investigation. See Sections 9–12 of `docs/AN8_part3_deep_cleaning_analysis_plan.md` for the field inventory, temporal representation, snapshot procedure, AN9 reporting proposal, and P3.00–P3.08 work packages.
+The existing `oulad_an8_work` database is the designated isolated workspace for the separately planned AN9 phase; it is not a newly proposed database. AN9 has not started. Its actual schemas, tables, keys, constraints, indexes, and audit structures must be inspected before any persistent change is proposed, and the detailed plan and first work order must be agreed before execution.
+
+The official OULAD data descriptor confirms that course-related date fields are day offsets from module-presentation start, with day 0 as the reference. Negative values are valid pre-start offsets. Exact calendar dates require an authoritative exact presentation-start date; a presentation code alone is insufficient. The 18 non-banked `date_submitted=-1` cases remain unresolved and must not be recoded without a supported rule. See Section 19 of `notebooks/11_an8_part3_semantic_analysis.ipynb` and Sections 13–14 of `docs/AN8_part3_deep_cleaning_analysis_plan.md` for the diagnostic closeout, evidence, and boundary decisions.
 
 ## 12. AN9 educational reporting proposal
 
 AN9 is proposed to include three coordinated perspectives: (A) source-faithful baseline from the original raw source, (B) validated working representation, and (C) educational impact comparison. All comparisons must hold cohort, grain, denominator, presentation, time window, and metric definition constant or explicitly disclose the change. Dashboard implementation remains blocked until Part 3 metric contracts are approved.
+## 13. AN8 Part 3 diagnostic closeout
+
+The diagnostic closeout is recorded in Notebook 11, Section 19, and in the Part 3 plan. The key validation outcomes are P3.08: 19/19 PASS; P3.12: 14/14 PASS; and P3.13: 30/30 PASS. The P3.13 six-result-set output reconciles 229,057 candidate opportunities to P3.09 and reports zero join fan-out. The 171,047 recorded-result-row total is a different measure; 229,057 remains a candidate denominator, not an approved KPI.
+
+The closeout is diagnostic only. No source rows were deleted or rewritten, no universal `student_vle` deduplication was approved, no sentinel or score imputation was applied, and no persistent reporting or derived objects were deployed. AN9 has not started. Metric contracts, curated reporting outputs, Power BI, and the final analytical report remain downstream gates.

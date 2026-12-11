@@ -1,7 +1,7 @@
 # Analysis Log — OULAD EdTech Learning Analytics
 
 **Project Owner & Lead Analyst:** Abdeljalil El Khyati  
-**Last updated:** 2026-11-22
+**Last updated:** 2026-12-11
 
 This log preserves major project decisions and validated results. Exploratory one-off queries that did not result in a decision are not repeated here. Exact historical execution timestamps were not captured for the quality registry; no timestamps are reconstructed.
 
@@ -839,3 +839,10 @@ Notebook 11's P3.13 interpretation now distinguishes the five analytical result 
 **Decision:** AN8 Part 3 is closed for its approved diagnostic scope. This closure does not authorize cleaning, source mutation, deduplication, sentinel recoding, score imputation, persistent working/derived objects, production KPI approval, Power BI implementation, or machine learning. AN9 is the next separately planned controlled semantic-cleaning and analysis phase, using the existing `oulad_an8_work` database. No new database will be created. The actual database structure must be inspected and the detailed AN9 plan agreed before any persistent change.
 
 The executed P3.13 SQL file and its execution fingerprint were not modified. No SQL was rerun, no database connection was opened during this documentation review, and no database object or source data was changed.
+## 2026-12-11 — AN8 Part 3 closeout documentation alignment
+
+The current `main` branch was reviewed against the retained Notebook 11 closeout, Part 3 plan, execution log, and published aggregate evidence. The approved P3.00–P3.13 diagnostic scope remains closed; PR #28 remains the integration record for that work. P3.12 has 14/14 PASS checks and P3.13 has 30/30 PASS checks. The P3.13 candidate-opportunity count of 229,057 reconciles to P3.09 and is not an approved production KPI; 171,047 remains the recorded-result-row total.
+
+The seven documentation targets were aligned to this state without changing the historical execution record. Earlier preparation-only statements remain identifiable as historical snapshots and are superseded by the 7–8 December closeout evidence. AN9 has not started. No AN9 transformation, SQL execution, database modification, curated reporting deployment, Power BI implementation, or machine-learning work is claimed by this documentation update.
+
+No PostgreSQL connection was opened and no SQL was executed for this documentation review. The original `oulad_analytics` database and RAW, QUALITY, and STAGING layers remain unchanged.
