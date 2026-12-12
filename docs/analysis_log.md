@@ -1,7 +1,7 @@
 # Analysis Log — OULAD EdTech Learning Analytics
 
 **Project Owner & Lead Analyst:** Abdeljalil El Khyati  
-**Last updated:** 2026-12-11
+**Last updated:** 2026-12-12
 
 This log preserves major project decisions and validated results. Exploratory one-off queries that did not result in a decision are not repeated here. Exact historical execution timestamps were not captured for the quality registry; no timestamps are reconstructed.
 
@@ -847,3 +847,12 @@ The current `main` branch was reviewed against the retained Notebook 11 closeout
 The seven documentation targets were aligned to this state without changing the historical execution record. Earlier preparation-only statements remain identifiable as historical snapshots and are superseded by the 7–8 December closeout evidence. AN9 has not started. No AN9 transformation, SQL execution, database modification, curated reporting deployment, Power BI implementation, or machine-learning work is claimed by this documentation update.
 
 No PostgreSQL connection was opened and no SQL was executed for this documentation review. The original `oulad_analytics` database and RAW, QUALITY, and STAGING layers remain unchanged.
+
+
+## 2026-12-12 — AN9 controlled semantic-cleaning package prepared
+
+- **Branch and baseline:** `feat/an9-controlled-semantic-cleaning` was created from the verified `main` head `620a1058e276c9d6945879a91a22c9e059d01aad`. The owner synchronized the intervening five main commits locally, then checked out the AN9 branch; the returned PowerShell transcript shows a clean working tree and all initial AN9 paths present.
+- **Prepared artifacts:** the AN9 plan, renumbering impact map, AN9.00 read-only catalog SQL, guarded AN9.00 runner, and `notebooks/12_an9_controlled_cleaning.ipynb` are present on the feature branch. The notebook validates the runner manifest and CSV hashes and supports review of the five catalog result sets. It does not execute SQL or connect to PostgreSQL.
+- **Notebook roles:** Notebook 12 is the AN9 execution-evidence and reconciliation workspace. Notebook 13 is reserved for later educational findings after validated curated outputs exist; it is not part of the current inventory gate.
+- **Execution status:** no AN9 query is recorded as executed. AN9.00 remains prepared pending owner-side review and execution. No transformation SQL, persistent database object, index, or source modification is authorized or claimed.
+- **Next gate:** review and execute AN9.00 only through `scripts/run_an9.py`; inspect its manifest and catalog result sets before approving any C9 transformation design.
