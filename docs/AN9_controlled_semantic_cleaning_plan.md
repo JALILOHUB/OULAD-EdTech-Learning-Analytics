@@ -1,0 +1,384 @@
+# AN9 — Controlled Semantic Cleaning and Educational Analysis
+
+**Status:** Planning baseline prepared; AN9.00 is the only authorized execution candidate in the initial work package. No transformation SQL has been executed and no persistent analytical objects have been approved.  
+**Branch:** `feat/an9-controlled-semantic-cleaning`  
+**Target workspace:** existing PostgreSQL database `oulad_an8_work`  
+**Source boundary:** `source_ref` is immutable.
+
+## 1. Purpose and scope
+
+AN9 converts the reviewed diagnostic evidence from AN5–AN8 into auditable analytical representations that support educational interpretation. It does not repeat closed investigations, approve production KPIs, implement Power BI, or begin predictive modelling.
+
+The work separates:
+
+1. source observations;
+2. versioned semantic transformations;
+3. metric-specific exclusions represented by reversible flags;
+4. descriptive educational findings;
+5. unresolved source semantics that must remain unresolved.
+
+The registered learner–presentation population remains the analytical cohort. Historical evidence contains 32,593 learner–presentation registrations and 28,785 distinct people. These are different grains and must never be interchanged.
+
+## 2. Operating principles and protected boundaries
+
+- Use the existing `oulad_an8_work` database. Do not create, recreate, copy, rename, or migrate databases.
+- Preserve `source_ref` as the source-faithful reference. Do not update, delete, truncate, deduplicate, or rewrite it.
+- Do not modify the original `oulad_analytics` database or its RAW, QUALITY, and STAGING layers.
+- Do not assume that `working`, `audit`, or `derived` schemas or their objects exist. AN9.00 inspects the actual catalog first.
+- Working representations retain source rows or provide explicit lineage to them. No physical deletion is currently justified by the reviewed evidence.
+- Prefer reversible metric-scope flags such as `in_scope_<metric>` and explicit status fields over destructive filtering.
+- Every transformation has a stable rule ID, version, source definition, target grain, exclusion semantics, alternative rule, expected impact, and validation contract.
+- Existing evidence is reused. Completed AN5–AN8 queries are not rerun merely to refresh documentation.
+- Read-only inventory is distinct from transformation execution. No persistent DDL, DML, index creation, or materialized object is authorized by this plan.
+
+## 3. Evidence baseline and reconciliation controls
+
+The following are historical verified controls from the completed analytical work. They are not new execution results from AN9.
+
+| Control | Historical value | Interpretation |
+|---|---:|---|
+| Registered learner–presentation rows | 32,593 | Registration grain, not unique people |
+| Distinct people | 28,785 | Person grain |
+| Source VLE rows | 10,655,280 | Source multiplicity retained |
+| Source-faithful clicks (R0) | 39,605,099 | Sum of source `sum_click` |
+| R1 clicks | 38,343,063 | Sum of distinct click values within candidate-key groups |
+| R2 clicks | 34,402,738 | Maximum click value within candidate-key groups |
+| Five-column candidate-key groups | 8,459,320 | Candidate grouping, not a proven unique event grain |
+| Pre-course VLE rows | 688,988 | Relative-day classification |
+| In-course VLE rows | 9,966,292 | Relative days 0 through presentation length inclusive |
+| Post-course VLE rows | 0 | Historical P3.08 partition |
+| Assessment result rows | 173,912 | Result-row grain |
+| Candidate known-due assessment opportunities | 229,057 | Candidate opportunity denominator, not an approved KPI |
+| All recorded assessment result rows in P3.09 | 171,047 | Different population/grain from opportunities |
+| P3.13 validation | 30/30 PASS | P3.13 evidence-level validation only |
+
+The arithmetic difference between 229,057 candidate opportunities and 171,047 recorded result rows is not a missing-result count and is not join fan-out. P3.13 independently reconciled the candidate opportunity count and reported zero join fan-out.
+
+### 3.1 Assessment score-state reconciliation
+
+The 173,912 assessment result rows partition into six mutually exclusive score/transfer states:
+
+- banked / transferred result: 1,909;
+- non-banked missing score: 172;
+- non-banked observed zero: 328;
+- non-banked valid non-zero score: 171,503.
+
+The 18 non-banked `date_submitted = -1` sentinel cases are a separate temporal-status dimension and must not be added as a fifth score-state slice. The total 1,927 values of -1 comprise 1,909 banked and 18 non-banked records.
+
+### 3.2 Withdrawal and date evidence
+
+- `final_result = 'Withdrawn'`: 10,156 learner–presentation outcomes. Reports must call this **recorded final withdrawal outcome**, not an administrative unregistration fact.
+- Among these, 10,063 have an unregistration date and 93 do not.
+- Nine records have a Fail outcome and a non-null unregistration date.
+- In AN3.02, 87 of the 93 withdrawal outcomes without a date are in 2014J: CCC 28, FFF 24, DDD 16, BBB 13, EEE 4, and GGG 2. This is distinct from the 87 cases with a greater-than-90-day gap among the 552 P3.11 temporal conflicts.
+- P3.11 contains 1,521 result rows: 969 submitted on/before recorded withdrawal and 552 after it. These are date conflicts, not proof that either date is wrong.
+
+### 3.3 VLE cohort states
+
+The 32,593 registered learner–presentation rows partition into:
+
+- 28,500 with recorded in-course VLE activity;
+- 728 with pre-course-only activity;
+- 3,365 with no VLE record in any observed window.
+
+Absence of a VLE row is not evidence that no learning occurred. Recorded platform activity is not attendance, learning quality, or learning achievement.
+
+## 4. Transformation rule register
+
+### C9.04 — Presentation temporal foundation
+
+**Purpose:** establish one versioned relative-time interpretation shared by registration, assessment, and VLE representations.
+
+- Create a presentation anchor reference for 2013B, 2013J, 2014B, and 2014J using the documented approximate month anchors: 2013B = 2013-02-01; 2013J = 2013-10-01; 2014B = 2014-02-01; 2014J = 2014-10-01.
+- These are approximate analytical anchors, not verified official course start dates.
+- Retain original relative-day values unchanged.
+- Store `anchor_rule`, `rule_version`, and `is_estimated`.
+- Preserve temporal classes `PRE_COURSE`, `IN_COURSE`, `POST_COURSE`, `UNKNOWN`, `SENTINEL`, and `UNRESOLVED` as applicable to each source field.
+- The in-course interval is relative day 0 through presentation length L, inclusive.
+- Do not turn -1 into a calendar date or ordinary relative day.
+- Small dimensions and facts may carry `estimated_calendar_date`; the large VLE fact should carry `estimated_month` only. Do not join daily external events to estimated dates.
+- Sensitivity to a mid-month anchor may be documented as optional and must not silently replace the baseline anchor.
+
+**Acceptance:** all four anchors are present, original relative days are preserved, sentinel and unknown states remain distinct, and temporal classifications reconcile to historical P3.02/P3.08 evidence.
+
+### C9.01 — Registration and withdrawal semantics
+
+**Purpose:** separate outcome labels from administrative registration dates.
+
+- Retain the 45 missing registration dates as NULL.
+- Exclude unknown registration dates only from measures that require a valid exposure interval; do not remove the learner–presentation row from the cohort.
+- Represent the administrative date/outcome relationship using distinct statuses: withdrawn outcome with date (10,063), withdrawn outcome without date (93), Fail outcome with date (9), and other combinations.
+- Use the label **recorded final withdrawal outcome** for `final_result = 'Withdrawn'` (10,156).
+- Restrict withdrawal-timing calculations to records with a valid date basis.
+- Preserve 87/93 in 2014J with the explicit AN3.02 context; never conflate it with 87/552 greater-than-90-day conflicts.
+
+**Acceptance:** outcome and administrative-date counts remain separate; missing dates remain NULL; exposure denominators identify exclusions explicitly.
+
+### C9.02 — Assessment opportunity, result, and timing states
+
+**Purpose:** represent opportunity, current result, transfer, score, and timing as separate dimensions.
+
+Canonical opportunity grain: `(code_module, code_presentation, id_assessment, id_student)`.
+
+Historical controls:
+- 323,925 total candidate opportunities under the full opportunity definition;
+- 229,057 candidate opportunities linked to assessments with known due dates;
+- 171,047 recorded result rows in the P3.09 population;
+- 173,912 rows in the separate P3.08 assessment-result baseline.
+
+These counts must not be interchanged. The precise population and join path are recorded with each output.
+
+Use separate fields such as `opportunity_status`, `result_status`, `score_status`, `transfer_status`, and `timing_status`. Their exact enumerations must be documented against the existing P3.09/P3.13 source evidence before transformation SQL is approved; do not collapse orthogonal states into a single status.
+
+Rules:
+- Keep 1,909 transferred/banked results represented but outside current participation and timing metrics.
+- Keep 18 non-banked -1 values as `UNRESOLVED_SENTINEL`; do not count them as current submissions or timing observations.
+- Preserve 130 other negative submission-day values as pre-course submissions. Historical P3.10 established that all 130 occurred after registration; retain the original values.
+- A numeric zero is a valid observed score (329 overall result rows); NULL is missing (173 overall result rows).
+- Keep 552 post-withdrawal-date submissions as flagged conflicts; do not delete or overwrite them.
+- Threshold 40 is a labelled sensitivity scenario, not a universal grading rule.
+- Ten known-due exam items in EEE, FFF, and GGG have no recorded result; exclude them from performance claims and report their opportunity context separately.
+- Eleven exams have no recorded due date. Keep due date NULL. `exam_timing_convention` may be retained as source-context metadata only; it must not create a date or enter lateness calculations.
+- Retain raw CMA/TMA deadline differences, but do not publish CMA lateness as a behavioural interpretation until deadline semantics are established.
+
+**Acceptance:** opportunity and result grains reconcile independently; banked, missing, zero, non-zero, sentinel, and conflict states remain distinct; denominators are explicit.
+
+### C9.03 — Recorded VLE activity representation
+
+**Purpose:** preserve source multiplicity while enabling controlled activity analysis.
+
+The five-column `student_vle` grouping is a candidate analytical key, not a proven unique event key. Use three alternative click scenarios:
+
+- R0: sum of all source `sum_click` values in the candidate-key group;
+- R1: sum of distinct `sum_click` values in the group;
+- R2: maximum `sum_click` value in the group.
+
+The grouped representation should contain:
+`n_source_rows`, `clicks_r0`, `clicks_r1`, `clicks_r2`, and `n_distinct_click_values`, plus a group classification (single row, repeated identical values, repeated conflicting values).
+
+Historical controls: 10,655,280 source rows; 8,459,320 candidate-key groups; R0 39,605,099; R1 38,343,063; R2 34,402,738.
+
+R0/R1/R2 are alternative calculations, not confidence bounds or competing truths. Do not label R2–R0 a confidence interval or a range of true activity. No source row is deleted. Do not materialize a duplicate full R0 copy unless a later operational requirement justifies it.
+
+The registered learner–presentation activity states remain mutually exclusive: in-course activity 28,500; pre-course-only activity 728; no VLE record 3,365.
+
+The derived daily/site activity fact must include `temporal_phase` so that pre-course, in-course, post-course, unknown, and sentinel records cannot be silently mixed. For the large activity representation, use `estimated_month`, not an estimated day-level calendar date.
+
+Primary descriptive activity measures: recorded activity presence/coverage, distinct active days, and distinct resource breadth. Click totals remain secondary and scenario-labelled.
+
+**Acceptance:** source row multiplicity reconciles through `n_source_rows`; R0/R1/R2 totals match the historical controls under identical definitions; temporal phase and cohort-state partitions reconcile.
+
+### C9.05 — Learner profile semantics
+
+**Purpose:** preserve source categories and support careful subgroup analysis.
+
+Retain original categories for `gender` (F/M), `age_band` (0-35, 35-55, 55<=), `disability`, `region`, `highest_education`, and `imd_band`. Retain 1,111 missing IMD values as an explicit missing category, not an imputed band.
+
+For analytical grouping:
+- previous attempts may be grouped as 0, 1, 2, and 3+ while preserving the original count;
+- studied credits may be banded for display while preserving the source value, including the observed upper value 655;
+- add an explicit age-band ordering column without changing source labels.
+
+Interpretation limits:
+- age bands are broad source categories, not exact ages or developmental stages;
+- F/M are the source's recorded categories, not a comprehensive measure of gender identity;
+- highest education means prior education, not the current course level;
+- studied credits represent recorded study volume, not a direct measure of course difficulty;
+- no causal, ability, discrimination, or fairness claim is supported by these descriptive categories.
+
+AN8.36 already provides eight profile dimensions and final-outcome distributions by presentation. It is a baseline for final outcomes only; it does not provide assessment participation or VLE engagement by profile. Do not rerun AN8.36 merely to recreate its existing output.
+
+**Acceptance:** original categories and NULL states are retained; any grouped field is accompanied by its source value and explicit rule.
+
+### C9.06 — Integrated learner–presentation representation
+
+**Purpose:** integrate profile, registration, activity, assessment, and outcome data without changing their native denominators.
+
+- Target grain: one row per registered learner–presentation (32,593 historical rows).
+- Do not use inner joins that remove registered learners.
+- Keep person grain distinct from learner–presentation grain (28,785 people vs 32,593 registrations).
+- Add `first_registration_flag` to support a sensitivity analysis using only each person's first observed registration.
+- The first-registration rule must be deterministic and documented. Order using the approved presentation anchor; resolve ties with stable module/presentation identifiers. Retain the original registration rows and flag rather than filtering them.
+- Keep opportunity-level participation measures at opportunity grain. A learner-level participation measure must have its own explicit numerator, denominator, and aggregation rule.
+- Keep the VLE cohort states separate from temporal activity phases.
+
+**Acceptance:** 32,593 learner–presentation rows reconcile; no registered row is lost; one-to-many assessment and activity relationships are aggregated before joining to the learner–presentation fact; first-registration flags reconcile to the person population.
+
+### C9.07 — Reconciliation and educational subgroup analysis
+
+**Purpose:** test the integrated representation and answer the educational questions that have not yet been answered in the retained evidence.
+
+Use the matrix:
+
+**Learner characteristics × recorded behaviour × recorded outcomes × presentation context**
+
+New subgroup outputs:
+- final outcomes and recorded withdrawal outcomes by gender and age band;
+- assessment opportunity participation by gender and age band;
+- recorded VLE activity coverage, active days, and resource breadth by gender and age band;
+- selected comparisons by prior education, previous attempts, disability, region, and IMD where cell sizes permit;
+- presentation-specific comparisons first, followed by carefully defined summaries across the 22 presentations.
+
+AN8.36 is the baseline for final outcomes across eight profile dimensions. It does not contain participation or VLE activity. AN9 must add those missing relationships rather than repeat the existing profile-outcome distribution.
+
+Comparison rules:
+- perform comparisons within each module-presentation before any pooled summary because learner composition differs across presentations;
+- report percentage-point differences for rates;
+- use Cliff's delta for activity-distribution differences, with confidence intervals using the established AN7 approach and an explicit repeated-learner treatment;
+- report the unweighted median presentation-level difference and a registration-volume-weighted pooled estimate as a sensitivity comparison;
+- for gender/age intersections, identify small cells before interpreting or displaying results;
+- assessment participation denominator is assessment opportunities (not distinct learners) unless a separate learner-level measure is explicitly defined;
+- run first-registration-only sensitivity using `first_registration_flag`.
+
+Cell policy:
+- fewer than 10: suppress;
+- 10–29: internal exploratory only, not ranked and not presented as a strong finding;
+- apply complementary suppression to prevent arithmetic back-calculation;
+- this is a cautious internal reporting policy, not a legal privacy guarantee.
+
+**Acceptance:** all reported rates show numerator and denominator; repeated learners and presentation mix are addressed; suppressed cells cannot be reconstructed from displayed totals; findings remain descriptive and non-causal.
+
+## 5. Historical educational evidence: use, limits, and provenance
+
+The following figures were derived from retained AN7/AN8 outputs and are historical reference values, not newly executed AN9 results. AN9 must record each source file, grain, numerator, denominator, aggregation method, and any limitation when reusing them.
+
+| Finding | Historical reference | Provenance / limitation |
+|---|---:|---|
+| Withdrawn cohort without in-course VLE activity | 35.7% | Derived as 1 − 64.3%; 64.3% is the ratio of summed `with_in_course_vle_activity` to summed `registered_student_presentations` for Withdrawn rows in `p308_baseline_by_presentation_outcome.csv` |
+| Registrations with pre-course activity | 23,809 (about 73%) | AN7 report Section 4; registration grain, not unique people |
+| Mean in-course active days by outcome | Distinction 104.8; Pass 82.9; Fail 30.6; Withdrawn 14.0 | Weighted by registered learner–presentation counts from `mean_in_course_active_days` in the P3.08 baseline; includes zero-activity registrations |
+| Success by previous attempts | 49.3% for 0; 34.5% for 1; 28.5% for 2; 24.2% for 3+ | AN3.07 historical pooled values; exploratory until recomputed within presentations |
+| Success by prior education | 65.5% postgraduate; 56.2% university; 52.0% A-level; 38.9% below A-level; 29.7% no formal education | AN3.07 historical pooled values; no-formal-education group n=347; exploratory until presentation-specific comparison |
+| TMA/CMA recorded scores >=40 | 94.6% / 97.6% | `p313_result_set_02.csv`; among recorded results only; threshold 40 is a sensitivity scenario |
+| TMA/CMA opportunities without current result | 22.7% / 24.8% | `p313_result_set_02.csv`; denominator is assessment opportunities, not learners |
+| CCC TMA opportunities without current result | 38.1% | `p313_result_set_02.csv`; opportunity grain |
+
+Never describe these results as proving that the issue is participation rather than ability. Separate (a) whether an opportunity has a current result and (b) the score distribution among the selected subset with a recorded result.
+
+## 6. Acceptance gates
+
+Every derived output must pass three gates, in order.
+
+### Gate 1 — Engineering integrity
+- correct and documented grain;
+- join cardinality and key uniqueness verified;
+- row counts and cohort preservation reconciled;
+- numerator/denominator and missingness accounted for;
+- source lineage retained;
+- no unintended fan-out or loss.
+
+### Gate 2 — Semantic correctness
+- NULL, zero, sentinel, banked/transfer, negative-day, missing-date, and conflict states remain distinct;
+- transformations are versioned and reversible through retained source values and flags;
+- temporal classifications follow one approved anchor rule;
+- scenario assumptions are labelled and alternatives remain available.
+
+### Gate 3 — Educational interpretability
+- denominator and time basis explicit;
+- comparisons stratified by presentation before pooling;
+- repeated people addressed;
+- small cells suppressed with complementary suppression;
+- no causal, ability, attendance, teacher-effect, or fairness claims beyond the data.
+
+A failed gate blocks downstream promotion. A REVIEW state must be explained and cannot be silently treated as PASS.
+
+## 7. Proposed database outputs — not yet created or approved
+
+The following are candidate designs subject to AN9.00 inventory and subsequent review:
+
+- `working.presentation_time_anchor`
+- typed working representations for registration, assessment opportunities/results, learner profile, and VLE activity
+- `audit.transform_register`
+- `audit.rule_impact`
+- `audit.build_manifest`
+- `derived.dim_presentation`
+- `derived.dim_learner_presentation`
+- `derived.fact_vle_student_site_day`
+- `derived.fact_learner_engagement`
+- `derived.fact_assessment_opportunity`
+- `derived.fact_learner_assessment_summary`
+- `derived.mart_educational_indicators`
+
+No object above is claimed to exist. The actual schema inventory determines whether these names or existing objects should be reused, revised, or avoided.
+
+## 8. Proposed repository artifacts
+
+Initial documentation/inventory package:
+- `docs/AN9_controlled_semantic_cleaning_plan.md`
+- `docs/AN9_renumbering_impact_map.md`
+- `sql/07_an9_cleaning/00_an9_continuity_inventory.sql`
+- `scripts/run_an9.py`
+
+Later, after AN9.00 review and explicit approval:
+- C9.04–C9.07 canonical SQL under `sql/07_an9_cleaning/`;
+- `notebooks/12_an9_controlled_cleaning.ipynb`;
+- `notebooks/13_an9_educational_findings.ipynb`;
+- reviewed evidence under `reports/evidence/AN9_*/`;
+- `reports/AN9_educational_findings_and_recommendations.md`;
+- updates to the existing analysis log, progress ledger, architecture, data dictionary, and roadmap documents.
+
+## 9. Roadmap and numbering
+
+The proposed future sequence is:
+- AN9 — Controlled Semantic Cleaning and Educational Analysis.
+- AN10 — Metric Contracts and Curated Reporting Outputs.
+- AN11 — Power BI.
+- AN12 — Final Analytical Report.
+- AN13 — Separate Data Science / Machine Learning phase.
+
+The current repository still contains historical references that identify AN9 as Power BI and AN10 as predictive readiness. Do not globally replace these references. The impact map classifies each occurrence as historical evidence, a current roadmap statement, or a future reference requiring a controlled update. The new sequence becomes authoritative only after the impact map is reviewed and approved.
+
+## 10. Execution order and change control
+
+1. AN9.00 read-only continuity inventory.
+2. Review the AN9.00 output, actual schemas/objects, and the renumbering impact map.
+3. Approve or revise C9.04 temporal foundation.
+4. Approve C9.01 registration/withdrawal.
+5. Approve C9.02 assessment semantics.
+6. Approve C9.03 VLE representation.
+7. Approve C9.05 learner profile.
+8. Approve C9.06 integrated learner–presentation representation.
+9. Approve and execute C9.07 reconciliation/subgroup analysis.
+10. Review Notebook 13 and the educational report.
+11. Close AN9 before beginning AN10 metric contracts.
+
+No transformation SQL, persistent DDL/DML, indexes, or derived database objects may be executed until the specific implementation package has been reviewed and explicitly approved. Creating the planning branch and these initial text artifacts does not authorize database changes.
+
+## Appendix A — Working glossary (English / Arabic / French)
+
+| English term | العربية | Français | Operational meaning |
+|---|---|---|---|
+| Learner–presentation | تسجيل متعلم في عرض دراسي | Inscription d’un apprenant à une présentation de cours | One learner's registration in one module presentation; not a unique person |
+| Recorded VLE activity | نشاط مسجل على المنصة | Activité enregistrée sur la plateforme | Platform records only; not proof of learning or attendance |
+| Activity coverage | تغطية النشاط المسجل | Couverture de l’activité enregistrée | Share of registrations with recorded activity under a stated window |
+| Active days | أيام ظهر فيها نشاط مسجل | Jours avec activité enregistrée | Distinct days with platform records; not attendance days |
+| Resource breadth | اتساع الموارد التي ظهر الوصول إليها | Diversité des ressources consultées | Distinct resources with recorded activity; not learning quality |
+| Assessment opportunity | فرصة تقييم | Occasion d’évaluation | Candidate learner-assessment record under an explicit eligibility rule |
+| Current result | نتيجة حالية مسجلة | Résultat courant enregistré | Result represented as current under the documented transfer rules |
+| Banked / transferred result | نتيجة منقولة | Résultat transféré | Source result identified as transferred; final wording must match source documentation |
+| Missing score | درجة مفقودة | Note manquante | NULL score; distinct from numeric zero |
+| Observed zero score | درجة صفرية مسجلة | Note nulle observée | Explicit numeric zero |
+| Recorded final withdrawal outcome | نتيجة نهائية مسجلة بالانسحاب | Résultat final enregistré « Withdrawn » | Final outcome category, not an administrative date |
+| Unregistration date | تاريخ إلغاء التسجيل | Date de désinscription | Administrative date field, kept separate from final outcome |
+| Pre-course activity | نشاط مسجل قبل العرض الدراسي | Activité enregistrée avant la présentation | Activity with relative day below zero |
+| In-course activity | نشاط مسجل داخل العرض الدراسي | Activité enregistrée pendant la présentation | Activity from day 0 through presentation length inclusive |
+| Post-course activity | نشاط مسجل بعد العرض الدراسي | Activité enregistrée après la présentation | Activity after the defined presentation window |
+| First registration | أول تسجيل مرصود | Première inscription observée | First learner–presentation registration under the approved deterministic ordering |
+| Small-cell suppression | حجب الخلايا الصغيرة | Masquage des petites cellules | Internal disclosure-control rule with complementary suppression |
+| Descriptive association | ارتباط وصفي | Association descriptive | Observed relationship; not a causal effect |
+| Prior education | التعليم السابق | Niveau d’études antérieur | Source highest-education category; not current course level |
+| Study volume (credits) | حجم الدراسة المسجل (بالاعتمادات) | Volume d’études enregistré (crédits) | Recorded credit load; not a direct difficulty measure |
+
+## Appendix B — Evidence references
+
+Canonical evidence and source definitions are retained in:
+- `reports/evidence/AN8_P3_08/`
+- `reports/evidence/AN8_P3_09/`
+- `reports/evidence/AN8_P3_10_11/`
+- `reports/evidence/AN8_P3_12/`
+- `reports/evidence/AN8_P3_13/`
+- `sql/04_analytics/AN8.36_student_profile_outcome_segments.sql`
+- `notebooks/05_wo2_analytical_investigation.ipynb` (AN3.02 historical interpretation)
+- `notebooks/11_an8_part3_semantic_analysis.ipynb`
+
+The presence of a file is not evidence that its query was executed. Execution status is determined only by retained manifests and reviewed outputs.
