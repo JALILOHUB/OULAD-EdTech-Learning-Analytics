@@ -1,3 +1,16 @@
+
+## Current authoritative snapshot — 2026-12-12 (AN9 pre-execution review refinements)
+
+- **Roadmap:** AN9 controlled semantic cleaning is in preparation; AN9.00 is the only authorized initial SQL execution candidate. AN10 metric contracts/curated outputs, AN11 Power BI, AN12 final analytical report, and AN13 separate Data Science/ML remain downstream in the proposed sequence. Historical identifiers are preserved.
+- **Branch:** `feat/an9-controlled-semantic-cleaning`, based on verified main commit `620a1058e276c9d6945879a91a22c9e059d01aad`. The current branch now contains the AN9 pre-execution review refinements recorded in this update. No changes were made to main.
+- **Prepared changes:** AN9.00 now returns six result sets, including all schemas, owners, relation-object counts, and current-role USAGE/CREATE privileges. The runner records Git branch, HEAD, worktree cleanliness, and porcelain status in the execution manifest. `.gitignore` excludes `outputs/an9/`.
+- **Notebook 12:** reviews six result sets, displays complete relation/column/constraint/index inventories rather than truncating at 100 rows, explains `reltuples=-1`, and adds historical source_ref controls (seven relations, 43 TEXT columns) plus inspection of working/audit/derived schema presence. Notebook JSON was parsed after editing; local notebook execution is not claimed.
+- **Repository impact map:** now includes the legacy-to-new identifier crosswalk, AN11 meaning collision warning, supplied main-branch count seed at `620a105`, and a read-only reference scanner at `scripts/an9_reference_scan.py`.
+- **SQL package documentation:** `sql/07_an9_cleaning/README.md` records dependencies and the execution boundary. The six-set inventory SQL and runner remain the only initial execution artifacts.
+- **Historical corrections:** the plan now describes four mutually exclusive score/transfer states, corrects previous-attempt pooled values to 34.6% (1,140/3,299) and 28.4% (192/675), and adds six evidence-led educational question/experiment domains, AN9-A/B/C, 14 metric-contract field groups, risk/open-decision register, and closure criteria.
+- **Execution status:** AN9.00 has NOT been executed. No PostgreSQL connection, SQL execution, transformation, persistent database object, index, source modification, or Power BI/ML work occurred during this repository update.
+- **Next work order:** synchronize the feature branch locally, inspect the diff and run static checks (Python compile, notebook JSON/code-cell syntax, SQL result-set count consistency, scanner read-only behavior). Only then review and explicitly authorize AN9.00 locally. Do not create or execute C9.04 before its separate review.
+
 # OULAD Analysis — Progress Ledger
 
 ## Current authoritative snapshot — 12 December 2026 (AN9 package prepared; execution pending)
