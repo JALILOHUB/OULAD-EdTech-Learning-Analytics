@@ -15,6 +15,19 @@
 
 The repository's existing roadmap previously used AN9 for Power BI and AN10 for predictive readiness. This proposal must not be applied as a global text replacement.
 
+
+## 1.1 Explicit legacy-to-proposed identifier crosswalk
+
+| Legacy identifier and meaning | Proposed identifier and meaning | Treatment |
+|---|---|---|
+| Old AN9 — Power BI | New AN11 — Power BI | Update only current roadmap statements; preserve historical labels |
+| Old AN10 — Predictive readiness | New AN13 — Separate Data Science / Machine Learning phase | Preserve historical AN7/AN10 handover references; update only approved future roadmap prose |
+| Old AN11 — Final consolidated analytical report | New AN12 — Final analytical report | Preserve the title and historical wording in reports already written under the old sequence |
+| No legacy AN9 equivalent — cleaning | New AN9 — Controlled semantic cleaning and educational analysis | New stage |
+| No legacy AN10 equivalent — metric contracts | New AN10 — Metric contracts and curated reporting outputs | New stage inserted before Power BI |
+
+**Identifier collision warning:** AN11 changes meaning. In particular, reports/final_report.md contains an old “AN11 — this consolidated report” reference. It must not be silently interpreted as the new AN11 Power BI stage. Historical references remain valid in their original context.
+
 ## 2. Classification rules
 
 Every occurrence of AN9/AN10 must be assigned one of these classes before any update:
@@ -55,9 +68,33 @@ The following paths were identified in the prior repository review as relevant t
 | `docs/AN8_implementation_specification.md` | Historical AN8 specification | Preserve historical numbering |
 | `docs/AN8_part3_deep_cleaning_analysis_plan.md` | Historical AN8/Part 3 plan and downstream references | Preserve evidence; review future references |
 
+
+## 3.1 Main-branch count seed
+
+The following counts were supplied in the review as a baseline from main at commit 620a105. They are retained as a starting-point inventory, not as a substitute for the token-level scan. The counts represent the supplied AN9/AN10 reference totals per file; the scan output must be used to establish exact occurrences, context, and classification.
+
+| Repository path | Supplied AN9/AN10 count |
+|---|---:|
+| docs/analysis_progress_ledger.md | 30 |
+| docs/AN8_part3_deep_cleaning_analysis_plan.md | 12 |
+| docs/analysis_log.md | 10 |
+| docs/architecture.md | 7 |
+| docs/business_questions.md | 5 |
+| docs/AN8_implementation_specification.md | 5 |
+| reports/AN8_initial_results_and_scope_extension.md | 4 |
+| README.md | 2 |
+| notebooks/README.md | 2 |
+| reports/final_report.md | 2 |
+| sql/05_part3/README.md | 2 |
+| sql/04_analytics/README.md | 2 |
+
+The review identified 23 files containing historical AN11 references. Their individual paths and line-level contexts are to be established by the scanner; the legacy AN11 crosswalk above is particularly important for reports/final_report.md.
+
 ## 4. AN9.00 verification requirements
 
 The read-only continuity inventory and subsequent repository review must:
+- run scripts/an9_reference_scan.py against the reviewed ref and retain its CSV output outside Git;
+- compare exact AN9/AN10/AN11/AN12/AN13 occurrence counts with this supplied baseline, explaining differences caused by branch additions or counting method;
 
 - verify the current existence and exact paths of the 23 listed files;
 - search for all current occurrences of AN9, AN10, AN11, AN12, and AN13 in Markdown, SQL comments, notebook Markdown/code source, and reports;
