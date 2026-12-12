@@ -56,7 +56,7 @@ The arithmetic difference between 229,057 candidate opportunities and 171,047 re
 
 ### 3.1 Assessment score-state reconciliation
 
-The 173,912 assessment result rows partition into six mutually exclusive score/transfer states:
+The 173,912 assessment result rows partition into four mutually exclusive score/transfer states:
 
 - banked / transferred result: 1,909;
 - non-banked missing score: 172;
@@ -247,13 +247,124 @@ The following figures were derived from retained AN7/AN8 outputs and are histori
 | Withdrawn cohort without in-course VLE activity | 35.7% | Derived as 1 − 64.3%; 64.3% is the ratio of summed `with_in_course_vle_activity` to summed `registered_student_presentations` for Withdrawn rows in `p308_baseline_by_presentation_outcome.csv` |
 | Registrations with pre-course activity | 23,809 (about 73%) | AN7 report Section 4; registration grain, not unique people |
 | Mean in-course active days by outcome | Distinction 104.8; Pass 82.9; Fail 30.6; Withdrawn 14.0 | Weighted by registered learner–presentation counts from `mean_in_course_active_days` in the P3.08 baseline; includes zero-activity registrations |
-| Success by previous attempts | 49.3% for 0; 34.5% for 1; 28.5% for 2; 24.2% for 3+ | AN3.07 historical pooled values; exploratory until recomputed within presentations |
+| Success by previous attempts | 49.3% for 0; 34.6% for 1 (1,140 / 3,299); 28.4% for 2 (192 / 675); 24.2% for 3+ | AN3.07 historical pooled values; exploratory until recomputed within presentations |
 | Success by prior education | 65.5% postgraduate; 56.2% university; 52.0% A-level; 38.9% below A-level; 29.7% no formal education | AN3.07 historical pooled values; no-formal-education group n=347; exploratory until presentation-specific comparison |
 | TMA/CMA recorded scores >=40 | 94.6% / 97.6% | `p313_result_set_02.csv`; among recorded results only; threshold 40 is a sensitivity scenario |
 | TMA/CMA opportunities without current result | 22.7% / 24.8% | `p313_result_set_02.csv`; denominator is assessment opportunities, not learners |
 | CCC TMA opportunities without current result | 38.1% | `p313_result_set_02.csv`; opportunity grain |
 
 Never describe these results as proving that the issue is participation rather than ability. Separate (a) whether an opportunity has a current result and (b) the score distribution among the selected subset with a recorded result.
+
+
+### 5.2 Early engagement, registration timing, and activity coverage
+
+**Question:** Which learner–presentations have no recorded in-course activity, and how do registration timing and pre-course activity relate to later recorded participation and retrospective outcomes?
+
+**Historical evidence:** 23,809 registrations (about 73%) had pre-course activity. Within the recorded Withdrawn outcome group, 35.7% had no recorded in-course VLE activity, derived from the P3.08 outcome baseline. These are registration-level observations, not proof of learning or non-learning.
+
+**Proposed educational experiment:** pilot an early orientation and platform-navigation resource, with an optional check-in, for a clearly defined cohort. Evaluate reach, subsequent recorded in-course activity coverage, active days, and assessment-opportunity participation against a comparable presentation/cohort or a pre-specified phased rollout. Do not use absence of VLE records as an automatic risk label.
+
+### 5.3 Recorded activity patterns and retrospective outcomes
+
+**Question:** Are active days and resource breadth associated with final outcomes within each module-presentation, and does the pattern persist under the approved R0/R1/R2 click scenarios?
+
+**Historical evidence:** AN7 found lower active-day rates and resource breadth among Fail than Pass/Distinction groups in all 22 presentations at L28, L56, and L84. Active-day rate generally showed stronger median presentation-level associations. These are observational associations, not causal effects. Click totals remain sensitive to unresolved source repetition.
+
+**Proposed educational experiment:** test a low-stakes, learner-controlled study-planning prompt or resource-discovery guide. Evaluate changes in active-day distribution, resource breadth, and opportunity participation separately; do not optimize raw click totals or claim that more clicks mean more learning.
+
+### 5.4 Assessment opportunity participation and result states
+
+**Question:** How does the presence of a recorded current result vary by assessment type, presentation, and learner subgroup, after separating opportunity eligibility, transferred results, unresolved sentinels, missing scores, and observed zero scores?
+
+**Historical evidence:** P3.13 reports TMA/CMA opportunities without a current result of 22.7% and 24.8%, respectively, and 38.1% for CCC TMA opportunities. Among recorded results, 94.6% of TMA and 97.6% of CMA scores were at least 40; this is a selected result-bearing population and threshold 40 is only a sensitivity scenario. The denominators are assessment opportunities, not unique learners.
+
+**Proposed educational experiment:** review the assessment instructions, scheduling, and learner-facing submission guidance for assessment groups with persistently high no-current-result shares. Pilot a clearer reminder or submission-navigation intervention and evaluate opportunity-level participation separately from score distributions among recorded results. Do not call the opportunity/result difference a missing-submission count without matching grains and eligibility rules.
+
+### 5.5 Previous attempts and recorded outcomes
+
+**Question:** How do final outcomes vary by previous-attempt count within each presentation, and are pooled patterns robust to repeated learners and course mix?
+
+**Historical evidence:** AN3.07 pooled success references are 49.3% for zero previous attempts, 34.6% for one attempt (1,140 / 3,299), 28.4% for two attempts (192 / 675), and 24.2% for three or more attempts. These are pooled, unadjusted student–presentation rates and must remain exploratory until presentation-specific analysis and repeated-learner sensitivity are completed.
+
+**Proposed educational experiment:** pilot an optional refresher or study-skills support pathway for repeat-attempt learners, based on stated learning needs rather than an assumed ability deficit. Evaluate participation, assessment opportunity completion, and outcomes within presentation, with prior-attempt groups reported separately and small cells suppressed.
+
+### 5.6 Prior education and study context
+
+**Question:** How do outcomes and recorded participation vary by prior education and study volume within comparable module-presentations?
+
+**Historical evidence:** AN3.07 pooled success references are 65.5% postgraduate, 56.2% university, 52.0% A-level, 38.9% below A-level, and 29.7% for no formal education (n=347). These are descriptive pooled values; the smallest group is especially sensitive to presentation mix and cell size. studied_credits represents recorded study volume, not course difficulty.
+
+**Proposed educational experiment:** co-design optional bridging materials and subject-orientation resources with learners who request them. Evaluate uptake and subsequent opportunity participation/outcomes within presentation. Do not treat prior education as a proxy for ability or prescribe support solely from demographic categories.
+
+### 5.7 Gender, age, disability, and socioeconomic context
+
+**Question:** Within each presentation, do recorded outcomes, assessment opportunity participation, and VLE activity coverage differ across the source profile categories, and are any observed differences stable under first-registration sensitivity?
+
+**Historical evidence:** AN2.04 already provides gender, age-band, and disability distributions by presentation; AN8.36 provides final-outcome distributions across eight profile dimensions. Neither is a substitute for the missing gender/age participation and engagement analysis. Age bands are broad categories; the source gender categories are F/M; missing IMD values remain explicit. No fairness, discrimination, or causal conclusion follows from descriptive differences.
+
+**Proposed educational experiment:** evaluate accessibility and learner-choice improvements—such as alternative resource formats, clearer navigation, and optional support routes—through voluntary uptake and within-presentation participation measures. Do not target, rank, or automatically flag individuals by gender, age, disability, region, or IMD.
+
+### 5.8 AN9-A / AN9-B / AN9-C comparison framework
+
+- **AN9-A — Source-faithful baseline:** retain the original source representation and the historical R0/NULL/zero/sentinel distinctions.
+- **AN9-B — Validated working representation:** calculate the same defined measures from approved, versioned, lineage-preserving representations.
+- **AN9-C — Educational impact comparison:** identify which estimates change, remain stable, or become more interpretable after each approved transformation.
+
+Where possible, hold cohort, grain, denominator, presentation, time window, and metric definition constant. If any dimension changes, report it as a distinct comparison and do not attribute the difference solely to cleaning.
+
+### 5.9 Metric and transformation contract — required fields
+
+Every metric or transformation record must carry these 14 documented field groups:
+
+1. Stable identifier, rule/metric version, and approval state.
+2. Analytical purpose and business/educational question.
+3. Source relations and source fields.
+4. Source grain and candidate key.
+5. Target relation/output and target fields.
+6. Target grain and key contract.
+7. Original-value preservation and lineage method.
+8. Transformation or calculation logic, including scenario.
+9. Population, eligibility, numerator, and denominator.
+10. Time basis, window, and exposure definition.
+11. NULL, zero, sentinel, transfer, and exception treatment.
+12. Records/keys affected and before/after row and distinct-key counts.
+13. Metric impact, alternative assumptions, and sensitivity results.
+14. Validation evidence, rebuild/rollback method, reviewer, and approval decision.
+
+### 5.10 Risk register and open decisions
+
+| Risk / open decision | Consequence | Control or required decision | Status |
+|---|---|---|---|
+| Empty or absent analytical schemas | Incorrect assumption about reusable objects | Inspect namespace inventory, owner, object count, and privileges before design | Open until AN9.00 |
+| Approximate presentation anchors | Calendar-date bias | Preserve relative days; flag estimates and prohibit day-level external joins | Rule proposed; review required |
+| Repeated VLE candidate keys | Click totals depend on scenario | Retain R0/R1/R2 and group lineage; no universal deduplication | Open semantic limitation |
+| Banked-result meaning | Participation may be misclassified | Keep separate as transferred result pending source wording verification | Open |
+| date_submitted = -1 | Invalid temporal arithmetic | Retain as unresolved sentinel, outside timing calculations | Rule proposed |
+| Opportunity/result grain mismatch | False missing-result rates | Publish separate denominators and matched eligibility only | Mandatory control |
+| Repeated learners across presentations | Understated uncertainty / course-mix bias | Presentation-specific estimates and first-registration sensitivity | Mandatory control |
+| Small subgroup cells | Disclosure and unstable estimates | Suppression below 10; 10–29 exploratory only; complementary suppression | Mandatory control |
+| P3.13 header says five result sets; execution returned six | Documentation drift | Correct only in a versioned new SQL revision; preserve executed SQL fingerprint | Documentation debt |
+| AN11 identifier changes meaning | Historical report references may be misread | Preserve historical labels; update only explicitly approved current-roadmap prose | Open until map review |
+
+### 5.11 AN9 closure criteria
+
+AN9 is complete only when all of the following are evidenced:
+
+1. AN9.00 inventory is reviewed and its manifest, six result sets, and repository provenance are validated.
+2. Actual schema/object reuse decisions are recorded; no object is assumed to exist.
+3. Every approved C9 rule has a versioned specification and explicit approval.
+4. Source lineage and original values remain recoverable.
+5. Source and target grains, keys, join cardinality, row counts, and distinct-key counts reconcile.
+6. NULL, zero, sentinel, transfer, date-conflict, and exception populations are quantified and documented.
+7. Before/after metric impacts and AN9-A/B/C comparisons are reproducible.
+8. Presentation mix, repeated learners, denominator changes, and small-cell controls are addressed.
+9. Educational findings remain descriptive; proposed interventions are framed as experiments with measurable evaluation plans.
+10. Rebuild/rollback procedures and unresolved limitations are documented.
+11. The final educational report and progress ledger agree with the validated evidence.
+12. The three acceptance gates—engineering integrity, semantic correctness, and educational interpretability—pass.
+
+AN9 closure does not itself approve AN10 production metrics. Each metric still requires its own approval under the downstream metric-contract phase.
+
 
 ## 6. Acceptance gates
 
