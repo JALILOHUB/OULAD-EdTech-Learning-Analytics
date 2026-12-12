@@ -1,8 +1,8 @@
 -- [AN9.00] Read-only continuity inventory
 -- Question: What database, schemas, relations, columns, constraints, and indexes currently exist in the designated AN9 workspace?
 -- Expectation: Return catalog evidence without assuming that working, audit, or derived schemas exist.
--- Grain: Separate catalog result sets; one row per database identity, schema/relation, column, constraint, or index.
--- Source: PostgreSQL system catalogs (pg_database, pg_namespace, pg_class, pg_attribute, pg_constraint, pg_index, pg_am).
+-- Grain: Separate catalog result sets; one row per database identity, schema, relation, column, constraint, or index.
+-- Source: PostgreSQL system catalogs (pg_namespace, pg_class, pg_attribute, pg_constraint, pg_index, pg_am).
 -- Safety: READ-ONLY SELECT statements only. No DDL, DML, temporary objects, ANALYZE, VACUUM, or data modification. Execute only against oulad_an8_work.
 -- Runtime: LOW; catalog metadata only. Relation row counts are estimated from pg_class.reltuples and are not exact counts.
 -- Read as: This inventory verifies actual catalog structure only. It does not establish semantic correctness or authorize transformations.
