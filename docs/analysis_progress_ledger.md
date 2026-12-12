@@ -1,5 +1,21 @@
 # OULAD Analysis — Progress Ledger
 
+## Current authoritative snapshot — 12 December 2026 (AN9 package prepared; execution pending)
+
+- **Roadmap:** AN8 Part 3 remains closed within its approved diagnostic scope. AN9 controlled semantic cleaning and educational analysis is prepared on `feat/an9-controlled-semantic-cleaning`; no AN9 SQL has been executed and no transformation is approved. AN10 metric contracts/curated reporting outputs, AN11 Power BI, AN12 final analytical report, and AN13 separate Data Science/ML remain downstream.
+- **Repository branch:** `feat/an9-controlled-semantic-cleaning` was created from `main` at `620a1058e276c9d6945879a91a22c9e059d01aad`. It contains the AN9 plan, renumbering impact map, AN9.00 read-only inventory SQL, guarded AN9.00 runner, and Notebook 12. The branch is four commits ahead of main at initial creation; subsequent AN9 package commits are branch-only. No PR or merge is recorded.
+- **Owner-returned local synchronization evidence:** local `main` fast-forwarded from `09a3882` to `620a105`, including seven changed files (README, AN8 implementation specification, Part 3 plan, analysis log, progress ledger, Notebook 11, and Part 2 report). The owner then checked out the AN9 branch and confirmed it was up to date with its remote. All four initial AN9 files passed `Test-Path`; local working tree was clean at the reported prompt.
+- **AN9 repository artifacts:** `docs/AN9_controlled_semantic_cleaning_plan.md` defines scope, evidence baseline, C9 rules, gates, sequence, and glossary. `docs/AN9_renumbering_impact_map.md` classifies historical roadmap references without rewriting them. `sql/07_an9_cleaning/00_an9_continuity_inventory.sql` is read-only catalog inspection. `scripts/run_an9.py` is guarded for AN9.00 only. `notebooks/12_an9_controlled_cleaning.ipynb` validates and reviews the AN9.00 manifest and five catalog result sets; it does not connect to PostgreSQL or execute SQL.
+- **Notebook responsibilities:** Notebook 12 is the phase execution-evidence/reconciliation workspace. Notebook 13 is a later educational-findings notebook and remains uncreated until validated curated outputs are available. Canonical SQL remains under `sql/07_an9_cleaning/`; the runner, not notebook cells, is the initial AN9.00 execution path.
+- **Executed query IDs this phase:** none. AN9.00 is prepared only. No database connection or local notebook execution has been performed by the assistant.
+- **Database boundary:** no database object, source data, index, RAW, QUALITY, STAGING, `source_ref`, or `oulad_analytics` object was modified. No C9 transformation SQL has been created or executed.
+- **Decisions:** preserve all existing AN5–AN8 evidence; do not repeat completed diagnostics; inspect actual `oulad_an8_work` catalog before designing transformations; retain source lineage; require separate approval before persistent DDL/DML, indexes, or derived objects.
+- **Open review gates:** inspect AN9.00 SQL and runner; execute AN9.00 locally only after explicit authorization; return the execution manifest and five CSV result sets; review database identity, schemas, relations, columns, constraints, and indexes; then approve or revise C9.04 and the subsequent work packages.
+- **Repository actions:** AN9 files added on the feature branch only. No main modification, PR, merge, or local repository file change is claimed by the assistant.
+- **Next work order:** run the supplied local synchronization commands to pull the latest branch-only Notebook 12 and documentation updates; then review the AN9.00 package and execute only AN9.00. Do not start transformations before output review and explicit approval.
+
+---
+
 ## Current authoritative snapshot — 11 December 2026
 
 - **Roadmap:** AN8 Part 3 diagnostic scope P3.00–P3.13 is closed within its approved boundaries. AN9 — controlled semantic cleaning and analysis — is the next separately scoped workstream, but has not started. KPI contracts, curated reporting outputs, Power BI, and the final analytical report remain downstream. Data Science / ML remains deferred until the analytical phase is complete.
