@@ -154,3 +154,12 @@ The P3.13 execution cell retains its owner-executed SQL output. The Python-only 
 AN8 Part 3 is closed for its approved diagnostic scope. No source data was modified, no repeated student_vle rows were deduplicated, no transformation was applied, and no production KPI, analytical mart, Power BI model, or ML feature was approved. Controlled semantic cleaning and metric-contract approval remain separate downstream work.
 
 The P3.13 interpretation cell explains the evolution from five analytical result sets to six total outputs. The first five remain the analytical interpretation and visualization targets; the sixth is a join-cardinality control and is not an educational KPI or separate chart target. The final closeout records the independently inspected aggregate evidence and keeps the AN9 cleaning workstream separate.
+
+
+## AN9 — Controlled semantic cleaning and reconciliation
+
+`12_an9_controlled_cleaning.ipynb` is the AN9 phase notebook for retained execution evidence, catalog review, reconciliation, and transformation decision records. The initial notebook validates the AN9.00 execution manifest and exported CSV hashes, loads each catalog result set at its native grain, and presents the database identity, relation, column, constraint, and index inventories for review. It does not open a database connection or execute SQL.
+
+AN9.00 is executed separately through `scripts/run_an9.py` and its canonical SQL file under `sql/07_an9_cleaning/`. Run the runner only after reviewing the SQL and explicitly authorizing the command. Do not use notebook **Run All** as an execution mechanism. No C9 transformation SQL or persistent database object is authorized by the initial notebook. C9.04, C9.01–C9.03, C9.05–C9.07 remain gated by AN9.00 review and separate implementation approval.
+
+`13_an9_educational_findings.ipynb` is a downstream planned notebook for validated educational subgroup findings. It must not be populated with unvalidated or pre-transformation metrics. See `docs/AN9_controlled_semantic_cleaning_plan.md` for the phase sequence, semantic constraints, and acceptance gates.
