@@ -16,7 +16,20 @@ SELECT
     current_setting('search_path') AS search_path,
     clock_timestamp() AT TIME ZONE 'UTC' AS inspected_at_utc;
 
--- 2. Schemas and ordinary/partitioned tables, views, materialized views, and foreign tables.
+-- 2. All schemas, owners, object counts, and current-role privileges.
+SELECT
+    n.nspname AS schema_name,
+    pg_get_userbyid(n.nspowner) AS schema_owner,
+    (n.nspname IN ('pg_catalog', 'information_schema') OR n.nspname LIKE 'pg_toast%') AS is_system_schema,
+    COUNT(c.oid) FILTER (WHERE c.relkind IN ('r', 'p', 'v', 'm', 'f', 'S')) AS relation_object_count,
+    has_schema_privilege(current_user, n.oid, 'USAGE') AS current_user_has_usage,
+    has_schema_privilege(current_user, n.oid, 'CREATE') AS current_user_has_create
+FROM pg_namespace AS n
+LEFT JOIN pg_class AS c ON c.relnamespace = n.oid
+GROUP BY n.oid, n.nspname, n.nspowner
+ORDER BY is_system_schema, n.nspname;
+
+-- 3. Schemas and ordinary/partitioned tables, views, materialized views, and foreign tables.
 SELECT
     n.nspname AS schema_name,
     c.relname AS relation_name,
@@ -40,7 +53,7 @@ WHERE n.nspname NOT IN ('pg_catalog', 'information_schema')
   AND c.relkind IN ('r', 'p', 'v', 'm', 'f', 'S')
 ORDER BY n.nspname, c.relname;
 
--- 3. Column definitions for user relations.
+-- 4. Column definitions for user relations.
 SELECT
     n.nspname AS schema_name,
     c.relname AS relation_name,
@@ -63,7 +76,7 @@ WHERE n.nspname NOT IN ('pg_catalog', 'information_schema')
   AND NOT a.attisdropped
 ORDER BY n.nspname, c.relname, a.attnum;
 
--- 4. Constraints and their definitions.
+-- 5. Constraints and their definitions.
 SELECT
     n.nspname AS schema_name,
     c.relname AS relation_name,
@@ -87,7 +100,7 @@ WHERE n.nspname NOT IN ('pg_catalog', 'information_schema')
   AND n.nspname NOT LIKE 'pg_toast%'
 ORDER BY n.nspname, c.relname, con.conname;
 
--- 5. Index definitions and validity.
+-- 6. Index definitions and validity.
 SELECT
     n.nspname AS schema_name,
     t.relname AS table_name,
