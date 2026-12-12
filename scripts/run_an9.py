@@ -7,6 +7,7 @@ import csv
 import hashlib
 import json
 import os
+import subprocess
 import time
 from datetime import datetime, timezone
 from pathlib import Path
@@ -126,6 +127,29 @@ def export_result_set(
     }
 
 
+
+def git_context() -> dict[str, Any]:
+    def git_value(*args: str) -> str | None:
+        try:
+            completed = subprocess.run(
+                ["git", "-C", str(ROOT), *args],
+                check=True,
+                capture_output=True,
+                text=True,
+                timeout=10,
+            )
+            return completed.stdout.strip()
+        except (OSError, subprocess.SubprocessError):
+            return None
+
+    status = git_value("status", "--porcelain")
+    return {
+        "git_branch": git_value("branch", "--show-current"),
+        "git_head": git_value("rev-parse", "HEAD"),
+        "git_worktree_clean": status == "" if status is not None else None,
+        "git_status_porcelain": status,
+    }
+
 def main() -> None:
     parser = argparse.ArgumentParser(
         description="Run only the read-only AN9.00 continuity inventory."
@@ -199,6 +223,7 @@ def main() -> None:
             "executed_at_utc": datetime.now(timezone.utc).isoformat(),
             "elapsed_seconds": elapsed,
             "database": identity,
+            "repository": git_context(),
             "statement_timeout_ms": args.statement_timeout_ms,
             "result_set_count": len(result_sets),
             "result_sets": result_sets,
