@@ -303,19 +303,22 @@ No object above is claimed to exist. The actual schema inventory determines whet
 
 ## 8. Proposed repository artifacts
 
-Initial documentation/inventory package:
-- `docs/AN9_controlled_semantic_cleaning_plan.md`
-- `docs/AN9_renumbering_impact_map.md`
-- `sql/07_an9_cleaning/00_an9_continuity_inventory.sql`
-- `scripts/run_an9.py`
+Initial AN9 repository package:
+- `docs/AN9_controlled_semantic_cleaning_plan.md` — phase scope, evidence baseline, semantic rules, gates, execution order, and glossary.
+- `docs/AN9_renumbering_impact_map.md` — classification of legacy AN9/AN10 references; it does not rewrite historical records.
+- `sql/07_an9_cleaning/00_an9_continuity_inventory.sql` — canonical read-only catalog inventory.
+- `scripts/run_an9.py` — guarded command-line executor for AN9.00 only.
+- `notebooks/12_an9_controlled_cleaning.ipynb` — execution-evidence review and reconciliation notebook. It validates the AN9.00 manifest and CSV hashes, loads the five catalog result sets, and records review gates. It does not connect to PostgreSQL or execute SQL itself.
 
-Later, after AN9.00 review and explicit approval:
-- C9.04–C9.07 canonical SQL under `sql/07_an9_cleaning/`;
-- `notebooks/12_an9_controlled_cleaning.ipynb`;
-- `notebooks/13_an9_educational_findings.ipynb`;
+After AN9.00 review and explicit approval:
+- C9.04–C9.07 canonical SQL under `sql/07_an9_cleaning/` (with C9.01–C9.03 sequenced as specified in Section 10);
+- extensions to the guarded runner for individually authorized query IDs;
+- `notebooks/13_an9_educational_findings.ipynb` for subgroup analysis using validated curated outputs;
 - reviewed evidence under `reports/evidence/AN9_*/`;
 - `reports/AN9_educational_findings_and_recommendations.md`;
 - updates to the existing analysis log, progress ledger, architecture, data dictionary, and roadmap documents.
+
+Notebook 12 is the working evidence and reconciliation record for this phase, not a substitute for canonical SQL or an authorization to create database objects. Notebook 13 remains downstream and is not part of the initial inventory gate.
 
 ## 9. Roadmap and numbering
 
