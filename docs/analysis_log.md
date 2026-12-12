@@ -856,3 +856,14 @@ No PostgreSQL connection was opened and no SQL was executed for this documentati
 - **Notebook roles:** Notebook 12 is the AN9 execution-evidence and reconciliation workspace. Notebook 13 is reserved for later educational findings after validated curated outputs exist; it is not part of the current inventory gate.
 - **Execution status:** no AN9 query is recorded as executed. AN9.00 remains prepared pending owner-side review and execution. No transformation SQL, persistent database object, index, or source modification is authorized or claimed.
 - **Next gate:** review and execute AN9.00 only through `scripts/run_an9.py`; inspect its manifest and catalog result sets before approving any C9 transformation design.
+
+
+## 2026-12-12 — AN9 pre-execution review refinements
+
+The AN9 feature branch was refined before the first AN9.00 execution. The canonical continuity inventory now includes a schema-level result set with schema owner, relation-object count, system-schema indicator, and current-role USAGE/CREATE privileges. The inventory therefore returns six result sets. The guarded runner now records repository branch, HEAD, and worktree cleanliness in its execution manifest. Local AN9 outputs are excluded from Git.
+
+Notebook 12 was updated to review all six result sets, display complete catalog frames, distinguish missing catalog statistics (`reltuples=-1`) from row counts, and compare the observed source_ref structure with the historical seven-relation / 43-TEXT-column control. It also reports whether working, audit, and derived schemas exist without assuming their presence.
+
+The AN9 plan was corrected and expanded with the four score/transfer states, corrected pooled previous-attempt percentages, six evidence-led educational question/experiment domains, AN9-A/B/C comparisons, a 14-group metric/transformation contract, a risk and open-decision register, and explicit AN9 closure criteria. The renumbering impact map now includes the old/new stage crosswalk, AN11 meaning-collision warning, the supplied main-branch count seed, and a read-only reference scanner. A SQL package README documents dependencies and the AN9.00-only authorization boundary.
+
+These are repository preparation changes only. AN9.00 has not been executed, no PostgreSQL connection was opened, no transformation was run, and no database object or source data was modified. No C9.04 package has been created or authorized.
