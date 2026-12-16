@@ -21,14 +21,15 @@ The detailed dependencies, grains, denominators, semantic decisions, and accepta
 
 No C9 transformation SQL is authorized by the presence of a plan, notebook, or runner. Each later package requires a separate review and explicit approval before any persistent DDL/DML, index, or derived object is created.
 
-## Safety and source preservation
+## Safety, cleaning authority, and audit
 
-- Target only the existing `oulad_an8_work` database.
-- Keep `source_ref` immutable.
+- Use only the existing `oulad_an8_work` database for AN9. Do not create a separate cleaning database.
+- `oulad_an8_work.source_ref` is a recoverable reference copy, not an immutable boundary. Evidence-based updates, filtering, aggregation, deduplication, and deletion are permitted when a documented rule justifies them and recovery from the protected original `oulad_analytics` database or verified backups is available.
 - Do not modify `oulad_analytics` or its RAW, QUALITY, and STAGING layers.
-- Do not recreate databases, reload source files, or blindly deduplicate `student_vle`.
-- Preserve NULL, zero, sentinel, transfer, and date-conflict states as separate semantics.
-- Retain query hashes, execution manifests, row counts, and result-set evidence.
+- There is no arbitrary deletion ceiling in the working database. Do not delete by default either: every operation must follow its own evidence, semantic rationale, and validation contract.
+- Keep NULL, zero, sentinel, transfer, and date-conflict states distinct unless a specific rule and evidence justify a different representation.
+- Record each rule and execution step in PostgreSQL audit tables within `oulad_an8_work`. `audit.cleaning_rule_register` and `audit.cleaning_step_log` are proposed table names; inspect existing objects before creating or adapting them. They are not repository folders.
+- Retain rule/version, SQL hash, approval reference, evidence, affected rows/keys, before/after counts, metric impact, transaction outcome, recovery source, and validation results.
 - Local AN9 outputs are ignored by Git under `outputs/an9/`.
 
 All SQL files must include the required Question, Expectation, Grain, Source, Safety, Runtime, and Read as headers.
