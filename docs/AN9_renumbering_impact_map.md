@@ -1,6 +1,6 @@
 # AN9–AN13 Roadmap Renumbering Impact Map
 
-**Status:** The current AN9–AN13 sequence is adopted on this feature branch. Historical query identifiers and completed-stage references remain unchanged; only current roadmap statements have been aligned.  
+**Status:** The current AN9–AN13 sequence is adopted on this feature branch. Historical query identifiers and completed-stage references remain unchanged; only current roadmap statements have been aligned.
 **Branch:** `feat/an9-controlled-semantic-cleaning`
 
 ## 1. Proposed future sequence
