@@ -12,8 +12,8 @@ AN9 converts the reviewed diagnostic evidence from AN5–AN8 into auditable anal
 The work separates:
 
 1. source observations;
-2. versioned semantic transformations;
-3. metric-specific exclusions represented by reversible flags;
+2. versioned semantic transformations using the method justified by each rule;
+3. documented population and exception treatment;
 4. descriptive educational findings;
 5. unresolved source semantics that must remain unresolved.
 
@@ -33,7 +33,7 @@ The registered learner–presentation population remains the analytical cohort. 
 - AN9.00 remains a read-only inventory. Transformation execution uses a separate write-capable runner with an explicit write mode and a strict `oulad_an8_work` database guard.
 - Every transformation has a stable rule ID, version, source definition, target grain, exclusion semantics, alternative rule, expected impact, and validation contract.
 - Existing evidence is reused. Completed AN5–AN8 queries are not rerun merely to refresh documentation.
-- Read-only inventory is distinct from transformation execution. No persistent DDL, DML, index creation, or materialized object is authorized by this plan.
+- Read-only inventory is distinct from transformation execution. AN9.00 authorizes no persistent change; each later transformation requires its own reviewed implementation package and explicit execution approval.
 
 ## 3. Evidence baseline and reconciliation controls
 
@@ -401,6 +401,8 @@ A failed gate blocks downstream promotion. A REVIEW state must be explained and 
 
 The following are candidate designs subject to AN9.00 inventory and subsequent review:
 
+- `audit.cleaning_rule_register` — proposed PostgreSQL table in the existing `audit` schema; one record per rule/version, including purpose, evidence, source/target grain, operation class, expected impact, alternatives, and approval state.
+- `audit.cleaning_step_log` — proposed PostgreSQL table in the existing `audit` schema; one record per execution step, including execution ID, rule/version, approval reference, SQL hash, dry-run/write mode, affected rows and keys, before/after counts, transaction outcome, metric impact, recovery source, and validation status.
 - `working.presentation_time_anchor`
 - typed working representations for registration, assessment opportunities/results, learner profile, and VLE activity
 - `audit.transform_register`
@@ -423,6 +425,7 @@ Initial AN9 repository package:
 - `docs/AN9_renumbering_impact_map.md` — classification of legacy AN9/AN10 references; it does not rewrite historical records.
 - `sql/07_an9_cleaning/00_an9_continuity_inventory.sql` — canonical read-only catalog inventory.
 - `scripts/run_an9.py` — guarded command-line executor for AN9.00 only.
+- `scripts/run_an9_transform.py` — separate write-capable executor for one versioned C9 rule per transaction. It fixes the target database to `oulad_an8_work`, requires both audit-table references in rule SQL, supports rollback-only `dry-run`, and blocks persistent writes unless an approval reference and `--confirm-write` are supplied.
 - `notebooks/12_an9_controlled_cleaning.ipynb` — execution-evidence review and reconciliation notebook. It validates the AN9.00 manifest and CSV hashes, loads the six catalog result sets, and records review gates. It does not connect to PostgreSQL or execute SQL itself.
 
 After AN9.00 review and explicit approval:
