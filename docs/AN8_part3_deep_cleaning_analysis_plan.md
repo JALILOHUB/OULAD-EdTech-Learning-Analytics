@@ -344,9 +344,9 @@ Do not use a mutable folder named only `latest` as the sole backup.
 
 ### 10.3 Existing PostgreSQL work database — current decision
 
-`oulad_an8_work` already exists and is the designated database for AN9 controlled semantic cleaning and analysis. This decision supersedes the earlier proposal to create a separate `oulad_an8_clean` database.
+`oulad_an8_work` is the designated database for AN9 controlled semantic cleaning and analysis. No other cleaning database is part of the approved architecture.
 
-Do not create, recreate, copy, or rename a database for AN9. Before proposing transformations, inspect the actual schemas, tables, columns, row counts, keys, constraints, indexes, and existing audit/derived objects in `oulad_an8_work`. Do not assume that `working`, `audit`, or `derived` schemas already exist. The source-faithful `source_ref` representation, where verified, remains the lineage and recovery reference.
+Do not create, recreate, copy, or rename a database for AN9. Before proposing transformations, inspect the actual schemas, tables, columns, row counts, keys, constraints, indexes, and existing audit/derived objects in `oulad_an8_work`. Do not assume that `working`, `audit`, or `derived` schemas already exist. The `source_ref` representation, where verified, is a recoverable reference copy within the working database; it may be modified under an evidenced, audited rule. The protected original `oulad_analytics` database and verified backups provide recovery.
 
 No persistent object may be created or altered until the actual structure has been inspected, the first AN9 work order and SQL have been reviewed, and the user has explicitly approved the proposed database changes. The original `oulad_analytics` database and its RAW, QUALITY, and STAGING layers remain protected.
 
