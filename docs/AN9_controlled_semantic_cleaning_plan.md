@@ -1,8 +1,8 @@
 # AN9 — Controlled Semantic Cleaning and Educational Analysis
 
-**Status:** Planning baseline prepared; AN9.00 is the only authorized execution candidate in the initial work package. No transformation SQL has been executed and no persistent analytical objects have been approved.  
-**Branch:** `feat/an9-controlled-semantic-cleaning`  
-**Target workspace:** existing PostgreSQL database `oulad_an8_work`  
+**Status:** Planning baseline prepared; AN9.00 is the only authorized execution candidate in the initial work package. No transformation SQL has been executed and no persistent analytical objects have been approved.
+**Branch:** `feat/an9-controlled-semantic-cleaning`
+**Target workspace:** existing PostgreSQL database `oulad_an8_work`
 **Source boundary:** `source_ref` is a recoverable reference copy inside `oulad_an8_work`, not an immutable or protected layer. Evidence-based, audited modification or deletion is permitted when justified; recovery is available from the protected original `oulad_analytics` database or verified source backups.
 
 ## 1. Purpose and scope
