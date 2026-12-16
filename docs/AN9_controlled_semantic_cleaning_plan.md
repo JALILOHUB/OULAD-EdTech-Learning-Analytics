@@ -425,7 +425,7 @@ Initial AN9 repository package:
 - `docs/AN9_renumbering_impact_map.md` — classification of legacy AN9/AN10 references; it does not rewrite historical records.
 - `sql/07_an9_cleaning/00_an9_continuity_inventory.sql` — canonical read-only catalog inventory.
 - `scripts/run_an9.py` — guarded command-line executor for AN9.00 only.
-- `scripts/run_an9_transform.py` — separate write-capable executor for one versioned C9 rule per transaction. It fixes the target database to `oulad_an8_work`, requires both audit-table references in rule SQL, supports rollback-only `dry-run`, and blocks persistent writes unless an approval reference and `--confirm-write` are supplied.
+- `scripts/run_an9_transform.py` — separate write-capable executor for one versioned C9 rule per transaction. It fixes the target database to `oulad_an8_work`, requires explicit INSERT statements into both audit tables in rule SQL, supports rollback-only `dry-run`, and blocks persistent writes unless an approval reference and `--confirm-write` are supplied.
 - `notebooks/12_an9_controlled_cleaning.ipynb` — execution-evidence review and reconciliation notebook. It validates the AN9.00 manifest and CSV hashes, loads the six catalog result sets, and records review gates. It does not connect to PostgreSQL or execute SQL itself.
 
 After AN9.00 review and explicit approval:
