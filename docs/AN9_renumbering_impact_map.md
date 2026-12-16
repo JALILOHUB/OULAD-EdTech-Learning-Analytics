@@ -1,6 +1,6 @@
 # AN9–AN13 Roadmap Renumbering Impact Map
 
-**Status:** Inventory and classification framework; no historical references have been rewritten.  
+**Status:** The current AN9–AN13 sequence is adopted on this feature branch. Historical query identifiers and completed-stage references remain unchanged; only current roadmap statements have been aligned.  
 **Branch:** `feat/an9-controlled-semantic-cleaning`
 
 ## 1. Proposed future sequence
@@ -13,7 +13,7 @@
 | AN12 | Final analytical report | Planned after AN11 |
 | AN13 | Separate Data Science / Machine Learning phase | Deferred until analytical phase completion |
 
-The repository's existing roadmap previously used AN9 for Power BI and AN10 for predictive readiness. This proposal must not be applied as a global text replacement.
+The repository's historical roadmap used AN9 for Power BI and AN10 for predictive readiness. Those historical labels remain valid in their original context and must not be changed by a global text replacement.
 
 
 ## 1.1 Explicit legacy-to-proposed identifier crosswalk
@@ -108,4 +108,4 @@ The initial list is not asserted to be a complete or current file count. The exa
 
 ## 5. Change-control decision
 
-No existing roadmap document, SQL file, notebook, or report is modified by this impact map. After review, a separate approved documentation update may change only current roadmap statements. Historical analysis IDs, SQL IDs, evidence paths, and retained outputs remain unchanged.
+Current roadmap statements in the feature branch have been aligned to the adopted AN9–AN13 sequence. Historical analysis IDs, SQL IDs, evidence paths, retained outputs, and completed-stage descriptions remain unchanged. This map governs any remaining contextual review and prevents global renumbering.
