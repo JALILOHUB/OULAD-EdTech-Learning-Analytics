@@ -3,7 +3,7 @@
 **Status:** Planning baseline prepared; AN9.00 is the only authorized execution candidate in the initial work package. No transformation SQL has been executed and no persistent analytical objects have been approved.  
 **Branch:** `feat/an9-controlled-semantic-cleaning`  
 **Target workspace:** existing PostgreSQL database `oulad_an8_work`  
-**Source boundary:** `source_ref` is immutable.
+**Source boundary:** `source_ref` is a recoverable reference copy inside `oulad_an8_work`, not an immutable or protected layer. Evidence-based, audited modification or deletion is permitted when justified; recovery is available from the protected original `oulad_analytics` database or verified source backups.
 
 ## 1. Purpose and scope
 
@@ -22,11 +22,15 @@ The registered learner–presentation population remains the analytical cohort. 
 ## 2. Operating principles and protected boundaries
 
 - Use the existing `oulad_an8_work` database. Do not create, recreate, copy, rename, or migrate databases.
-- Preserve `source_ref` as the source-faithful reference. Do not update, delete, truncate, deduplicate, or rewrite it.
+- Treat `source_ref` as a source-faithful reference copy, not as an immutable boundary. It may be modified, filtered, deduplicated, or deleted when a documented rule demonstrates why the operation is analytically necessary and recovery from `oulad_analytics` or verified backups is available.
 - Do not modify the original `oulad_analytics` database or its RAW, QUALITY, and STAGING layers.
 - Do not assume that `working`, `audit`, or `derived` schemas or their objects exist. AN9.00 inspects the actual catalog first.
-- Working representations retain source rows or provide explicit lineage to them. No physical deletion is currently justified by the reviewed evidence.
-- Prefer reversible metric-scope flags such as `in_scope_<metric>` and explicit status fields over destructive filtering.
+- Do not impose a blanket row-preservation rule on `oulad_an8_work`. A transformation may retain, update, filter, aggregate, or physically delete rows according to its evidenced purpose. There is no arbitrary deletion ceiling; the acceptance test is semantic correctness, reproducibility, and a complete impact record.
+- Select the representation method that best answers the analytical question. Use status fields or scope flags where they preserve meaningful distinctions; use filtering, aggregation, normalization, or deletion where the evidence justifies them. Do not add flags merely to avoid a necessary cleaning decision.
+- Record each operation in PostgreSQL audit tables inside `oulad_an8_work`. Proposed names are `audit.cleaning_rule_register` and `audit.cleaning_step_log`; these are database tables, not repository folders or local files. Inspect the existing `audit` schema before deciding whether to reuse, adapt, or create them. The audit trail documents the operation and does not restrict justified deletion.
+- Each destructive or modifying step records its evidence, rationale, exact operation, affected rows and keys, before/after row and distinct-key counts, metric impact, transaction outcome, reversibility/recovery source, SQL hash, execution timestamp, and validation result.
+- Use one transaction per approved rule. A dry-run executes the proposed statements and rolls back, reporting transactional impact where PostgreSQL supports it. A write run commits only when its approval reference and audit record are present.
+- AN9.00 remains a read-only inventory. Transformation execution uses a separate write-capable runner with an explicit write mode and a strict `oulad_an8_work` database guard.
 - Every transformation has a stable rule ID, version, source definition, target grain, exclusion semantics, alternative rule, expected impact, and validation contract.
 - Existing evidence is reused. Completed AN5–AN8 queries are not rerun merely to refresh documentation.
 - Read-only inventory is distinct from transformation execution. No persistent DDL, DML, index creation, or materialized object is authorized by this plan.
@@ -158,7 +162,7 @@ The grouped representation should contain:
 
 Historical controls: 10,655,280 source rows; 8,459,320 candidate-key groups; R0 39,605,099; R1 38,343,063; R2 34,402,738.
 
-R0/R1/R2 are alternative calculations, not confidence bounds or competing truths. Do not label R2–R0 a confidence interval or a range of true activity. No source row is deleted. Do not materialize a duplicate full R0 copy unless a later operational requirement justifies it.
+R0/R1/R2 are alternative calculations, not confidence bounds or competing truths. Do not label R2–R0 a confidence interval or a range of true activity. These scenario definitions do not themselves authorize row deletion; any separate filtering or deletion must be specified and justified by its own cleaning rule. Do not materialize a duplicate full R0 copy unless a later operational requirement justifies it.
 
 The registered learner–presentation activity states remain mutually exclusive: in-course activity 28,500; pre-course-only activity 728; no VLE record 3,365.
 
