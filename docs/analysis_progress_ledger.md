@@ -1,3 +1,15 @@
+## Current authoritative snapshot — 16 December 2026 (AN9 documentation aligned; local pull pending)
+
+- **Roadmap:** AN8 Part 3 diagnostic scope P3.00–P3.13 remains closed. AN9 controlled semantic cleaning and educational analysis is prepared on its feature branch; AN9.00 remains the next read-only execution candidate. C9.04 and C9.01–C9.07 remain blocked pending AN9.00 review, rule-specific evidence, and separate approval. Metric contracts and curated reporting outputs follow validated AN9 work; Power BI and the final analytical report remain downstream. Data Science / ML remains deferred until analytical-phase exit criteria are met.
+- **Repository synchronization:** the owner reports that the local branch `feat/an9-controlled-semantic-cleaning` was fast-forward synchronized to starting commit `856bc5400b553992d1a26aeef9028b35eefa7ba5`, with no local edits after synchronization. Documentation-only corrections were subsequently committed to the same remote feature branch; the local branch therefore requires a fast-forward pull before further local work. No merge to `main` was performed. This records owner-reported local synchronization and does not claim independent access to the local G: drive.
+- **Prepared AN9 artifacts:** Notebook 12 (16 cells), the six-SELECT AN9.00 catalog inventory, the read-only `scripts/run_an9.py` runner, and the separate `scripts/run_an9_transform.py` runner are present. The owner reports Python syntax, Notebook JSON parsing, and the AN9.00 SELECT-count check passed locally. The transformation runner has not been integration-tested against PostgreSQL.
+- **Execution evidence:** AN9.00 has not been verified as executed. No AN9.00 manifest/CSV package, transformation dry-run, persistent database write, or final cleaning-rule approval is recorded. No RAW, QUALITY, STAGING, or `oulad_analytics` object was modified.
+- **Architecture and cleaning authority:** `oulad_an8_work` is the sole AN9 workspace. `oulad_analytics` and its RAW, QUALITY, and STAGING layers remain protected. `source_ref` in the work database is recoverable, not immutable; no arbitrary deletion ceiling applies. Operations must be evidence-led, versioned, audited, reconciled, and separately approved before persistent execution.
+- **Documentation alignment:** the AN8 Part 3 plan now distinguishes its completed diagnostic closeout from the prepared AN9 branch and pending AN9.00 execution. The AN9 plan and renumbering map have their reported trailing whitespace removed. Historical ledger snapshots remain unchanged and must not be treated as current execution instructions.
+- **Next work order:** fast-forward the local branch to the updated remote head, verify the diff and static checks, then execute AN9.00 once through its verified CLI. Retain the manifest and six CSV result sets under `outputs/an9/continuity_inventory/` and return the sanitized evidence package for review. Do not run the transformation runner or create/alter PostgreSQL objects at this stage.
+
+---
+
 
 ## Current authoritative snapshot — 16 December 2026 (AN9 cleaning model and repository controls revised)
 
