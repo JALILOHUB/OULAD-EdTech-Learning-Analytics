@@ -97,9 +97,15 @@ def main() -> None:
     for pattern, message in FORBIDDEN:
         if pattern.search(sql):
             raise ValueError(message)
-    missing = [name for name in AUDIT_TABLES if name not in sql.lower()]
+    missing = [
+        name for name in AUDIT_TABLES
+        if not re.search(rf"(?is)\\bINSERT\\s+INTO\\s+{re.escape(name)}\\b", sql)
+    ]
     if missing:
-        raise ValueError("Rule SQL must write to both audit tables: " + ", ".join(missing))
+        raise ValueError(
+            "Rule SQL must contain an INSERT INTO statement for both audit tables: "
+            + ", ".join(missing)
+        )
 
     load_dotenv(ROOT / ".env", override=False)
     password = os.getenv("DB_PASSWORD")
