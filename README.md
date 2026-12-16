@@ -34,7 +34,7 @@ Official OULAD source → Python source acquisition and profiling → PostgreSQL
 - `sql/04_analytics/` — executed and reviewed WO-1, WO-2, AN5, AN6, and AN7 investigations; AN8.01–AN8.04, AN8.10–AN8.12, AN8.20, and AN8.30–AN8.36 have been executed locally; 17 CSV result sets and integrated diagnostics are retained in Notebook 10. Part 3 diagnostic validation P3.00–P3.13 is closed within its documented scope; controlled semantic cleaning remains separate and has not started.
 - `sql/05_marts/` and `sql/06_kpis/` — reserved for validated reporting marts and approved KPI definitions; neither layer is implemented yet.
 - `src/` — shared Python database execution support and project utilities; source acquisition, profiling, and quality workflows are also documented in notebooks.
-- `scripts/` — command-line orchestration utilities, including the guarded Part 3 source importer and isolated read-only P3 query runner.
+- `scripts/` — command-line orchestration utilities, including the guarded Part 3 source importer, isolated read-only AN9.00 inventory runner, and separate transaction-controlled AN9 cleaning-rule runner.
 - `notebooks/` — documented workflow and exploratory work, including Notebook 10 (AN8 Part 2 evidence) and Notebook 11 (AN8 Part 3 diagnostics P3.00–P3.13).
 - `powerbi/` — reporting documentation and deliverables.
 - `reports/` — final analytical report, to be completed after findings are validated.
@@ -52,7 +52,7 @@ The UCI Machine Learning Repository Dataset 349 was used for reproducible acquis
 
 ## Current status
 
-**Last updated:** 11 December 2026
+**Last updated:** 16 December 2026
 
 The PostgreSQL RAW, QUALITY, and STAGING engineering foundation is complete within its documented scope. WO-1 and WO-2 are complete within their approved investigative scopes. AN5 — Engagement Sensitivity, AN6 — Recorded VLE Activity Patterns, and AN7 — Outcome Associations are closed within their documented scopes. AN8 Part 3 diagnostic validation P3.00–P3.13 is closed within its documented scope. AN9 — controlled semantic cleaning and educational analysis — is in repository preparation on the dedicated feature branch; AN9.00 remains pending local execution and review.
 
