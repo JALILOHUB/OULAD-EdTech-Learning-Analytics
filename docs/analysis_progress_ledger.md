@@ -1,4 +1,18 @@
 
+## Current authoritative snapshot — 16 December 2026 (AN9 cleaning model and repository controls revised)
+
+- **Roadmap:** AN9 controlled semantic cleaning and educational analysis is in repository preparation. AN9.00 remains the initial read-only catalog inventory and has not been executed in this repository work. AN10 metric contracts/curated reporting outputs, AN11 Power BI, AN12 final analytical report, and AN13 separate Data Science/ML remain downstream.
+- **Branch and repository state:** work is on `feat/an9-controlled-semantic-cleaning`; the branch head after the current documentation package is recorded in the latest commit history. `main` has not been changed or merged.
+- **Database architecture:** `oulad_an8_work` is the only AN9 cleaning workspace. No second cleaning database is part of the architecture. The original `oulad_analytics` database and its RAW, QUALITY, and STAGING layers remain protected.
+- **Source-reference decision:** `source_ref` inside `oulad_an8_work` is a recoverable reference copy, not an immutable boundary. It may be modified or deleted under a documented, evidence-backed rule when recovery from the protected original database or verified backups is available.
+- **Cleaning authority:** no arbitrary row-deletion ceiling applies in `oulad_an8_work`. Updates, filtering, aggregation, normalization, deduplication, and physical deletion are available methods, selected only when the rule's evidence, semantic purpose, impact, and validation justify them. Scope flags are not a default substitute for necessary cleaning.
+- **Audit model:** `audit.cleaning_rule_register` and `audit.cleaning_step_log` are proposed PostgreSQL tables inside `oulad_an8_work`, not repository folders. Their actual reuse/creation decision is pending AN9.00 inventory. Audit records document operations and do not prohibit justified deletion.
+- **Runner design:** `scripts/run_an9.py` remains read-only and exclusive to AN9.00. A separate `scripts/run_an9_transform.py` is being added for one C9 rule per transaction, rollback-only dry-run, strict database-name guard, audit-table requirement, and explicit approval controls for commit.
+- **Validation boundary:** no PostgreSQL connection, AN9.00 execution, transformation SQL execution, persistent database modification, or local notebook execution is claimed in this repository update.
+- **Next work order:** finish static validation and repository-wide obsolete database-name scan; then provide the PowerShell synchronization commands. After local synchronization, inspect the final diff and run static checks, then execute AN9.00 locally once and return its manifest and six CSV result sets for review. Do not execute a cleaning write until its rule SQL, audit schema, dry-run output, and explicit execution approval are in place.
+
+---
+
 ## Current authoritative snapshot — 2026-12-12 (AN9 pre-execution review refinements)
 
 - **Roadmap:** AN9 controlled semantic cleaning is in preparation; AN9.00 is the only authorized initial SQL execution candidate. AN10 metric contracts/curated outputs, AN11 Power BI, AN12 final analytical report, and AN13 separate Data Science/ML remain downstream in the proposed sequence. Historical identifiers are preserved.
@@ -1220,7 +1234,7 @@ Wait for local synchronization and explicit confirmation of the branch/files. Th
 - **Evidence review:** all six published P3.13 CSV result sets, the validation CSV, P3.13 README, and P3.09 assessment-opportunity reconciliation were independently inspected. Result-set row counts are 195, 48, 13, 9, 1, and 1; all 30 validation statuses are PASS; no learner identifier columns are present in the six result-set exports.
 - **Notebook:** 83 cells, 39 code cells. The P3.13 interpretation cell distinguishes five analytical outputs from the sixth join-cardinality control. The final closeout records the successful Python export separately from SQL execution.
 - **Decisions:** do not modify the executed P3.13 SQL or its execution fingerprint; do not rerun P3.12/P3.13 or Notebook 11 cells 77/80. Do not alter RAW, QUALITY, STAGING, or `oulad_analytics`; do not deduplicate `student_vle`, recode sentinels, impute scores, or create persistent objects under this closeout.
-- **AN9 architecture:** use the existing `oulad_an8_work` database. Do not create `oulad_an8_clean` or any replacement database. Inspect the actual database structure before designing transformations. Agree the detailed AN9 plan before creating its dedicated branch or executing cleaning work.
+- **AN9 architecture:** use the existing `oulad_an8_work` database. Do not create a second or replacement cleaning database. Inspect the actual database structure before designing transformations. Agree the detailed AN9 plan before creating its dedicated branch or executing cleaning work.
 - **Repository checkpoint before this documentation refresh:** owner-returned PowerShell output confirms local `main` and `origin/main` at `48715f00308d33a2bbe1ecee082c213dbe06a0dd`, with a clean working tree. Notebook and P3.13 evidence commits are recorded above.
 - **Files in this documentation refresh:** Notebook 11 interpretation/closeout; P3.13 evidence README; Part 3 plan; analysis log; progress ledger; analytics SQL README; Part 3 SQL README; architecture; notebooks README. No new documentation file is required.
 - **Publication backlog:** no Power BI dashboard, final analytical report, root README redesign, visualization inventory, or LinkedIn publication was produced in this work order. Portfolio publication remains approval-gated.
@@ -1242,7 +1256,7 @@ The authorized documentation and Notebook 11 closeout refresh was applied direct
 
 All nine paths were fetched again from `main` after the updates. Notebook JSON parsing passed; Notebook 11 remains at 83 cells and 39 code cells. The P3.13 execution and export cells retain execution counts 3 and 4 respectively, and the export output remains saved. The six P3.13 result-set CSVs retain row counts 195, 48, 13, 9, 1, and 1; the validation file retains 30 PASS, 0 REVIEW, and 0 FAIL. No learner identifier columns were found in the six result-set headers.
 
-The updated plan and architecture now identify AN9 as controlled semantic cleaning and analysis on the existing `oulad_an8_work` database. The obsolete proposal to create `oulad_an8_clean` is superseded. AN9 has not started; its detailed plan must be agreed before a dedicated branch is created.
+The updated plan and architecture now identify AN9 as controlled semantic cleaning and analysis on the existing `oulad_an8_work` database. The earlier proposal for a separate cleaning database is obsolete. AN9 has not started; its detailed plan must be agreed before a dedicated branch is created.
 
 **Repository state:** the documentation refresh was committed directly to `main`; the latest verified repository head before this final ledger entry was `03e8431d87373e0f9c1870826779518005b0467d`. Local synchronization after these documentation commits has not yet been confirmed. The earlier clean local checkpoint at `48715f00308d33a2bbe1ecee082c213dbe06a0dd` predates this refresh and must not be described as the current local head.
 
