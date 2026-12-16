@@ -1,11 +1,15 @@
 # Analysis Log — OULAD EdTech Learning Analytics
 
 **Project Owner & Lead Analyst:** Abdeljalil El Khyati  
-**Last updated:** 2026-12-12
+**Last updated:** 2026-12-16
 
 This log preserves major project decisions and validated results. Exploratory one-off queries that did not result in a decision are not repeated here. Exact historical execution timestamps were not captured for the quality registry; no timestamps are reconstructed.
 
-The historical engineering entries below retain their original dates and evidence. Earlier phase labels are preserved only where needed to explain the sequence of engineering work; they are not current analytical identifiers. The analytical roadmap is maintained exclusively through AN0–AN11. Existing query IDs and historical execution references remain unchanged.
+## Current AN9 operating decision — 2026-12-16
+
+AN9 uses the existing `oulad_an8_work` database as its sole cleaning workspace. No separate cleaning database is part of the approved architecture. The original `oulad_analytics` database and its RAW, QUALITY, and STAGING layers remain protected. The `source_ref` schema inside `oulad_an8_work` is a recoverable reference copy rather than an immutable layer; evidence-backed updates, filtering, aggregation, normalization, deduplication, or deletion may be performed when the specific rule justifies the operation and recovery from the protected original database or verified backups is available. No arbitrary deletion ceiling applies. Every modifying operation must record its rule/version, rationale, evidence, SQL hash, affected rows/keys, before/after counts, metric impact, transaction outcome, recovery source, and validation result in PostgreSQL audit tables inside `oulad_an8_work`. Proposed names are `audit.cleaning_rule_register` and `audit.cleaning_step_log`; inspect the actual `audit` schema before deciding whether to reuse or create them. These audit records document the operation; they do not restrict justified cleaning. Repository documentation changes do not constitute database execution or approval.
+
+The historical engineering entries below retain their original dates and evidence. Earlier phase labels are preserved only where needed to explain the sequence of engineering work; they are not current analytical identifiers. The analytical roadmap is maintained through AN0–AN13; historical identifiers remain unchanged where they identify completed work. Existing query IDs and historical execution references remain unchanged.
 
 | Date | Workstream | Question / Decision | Evidence | Result | Decision | Subsequent work recorded at the time |
 |---|---|---|---|---|---|---|
