@@ -22,11 +22,11 @@ HEADERS = ("Rule ID", "Rule Version", "Question", "Expectation", "Grain",
            "Source", "Safety", "Runtime", "Read as")
 AUDIT_TABLES = ("audit.cleaning_rule_register", "audit.cleaning_step_log")
 FORBIDDEN = (
-    (re.compile(r"(?im)^\\s*(BEGIN|COMMIT|ROLLBACK|SAVEPOINT|RELEASE)\\b"), "Transaction control belongs to the runner."),
-    (re.compile(r"(?is)\\b(CREATE|DROP|ALTER)\\s+DATABASE\\b"), "Database DDL is outside the AN9 runner scope."),
-    (re.compile(r"(?is)\\bALTER\\s+SYSTEM\\b"), "ALTER SYSTEM is not permitted."),
-    (re.compile(r"(?is)\\bVACUUM\\b"), "VACUUM cannot run inside the rule transaction."),
-    (re.compile(r"(?is)\\b(CREATE|REINDEX)\\s+INDEX\\s+CONCURRENTLY\\b"), "Concurrent index operations are not transaction-safe."),
+    (re.compile(r"(?im)^\s*(BEGIN|COMMIT|ROLLBACK|SAVEPOINT|RELEASE)\b"), "Transaction control belongs to the runner."),
+    (re.compile(r"(?is)\b(CREATE|DROP|ALTER)\s+DATABASE\b"), "Database DDL is outside the AN9 runner scope."),
+    (re.compile(r"(?is)\bALTER\s+SYSTEM\b"), "ALTER SYSTEM is not permitted."),
+    (re.compile(r"(?is)\bVACUUM\b"), "VACUUM cannot run inside the rule transaction."),
+    (re.compile(r"(?is)\b(CREATE|REINDEX)\s+INDEX\s+CONCURRENTLY\b"), "Concurrent index operations are not transaction-safe."),
 )
 
 
@@ -37,7 +37,7 @@ def sha256_text(value: str) -> str:
 def read_headers(sql: str) -> dict[str, str]:
     values = {}
     for name in HEADERS:
-        match = re.search(rf"(?im)^\\s*--\\s*{re.escape(name)}\\s*:\\s*(.+?)\\s*$", sql)
+        match = re.search(rf"(?im)^\s*--\s*{re.escape(name)}\s*:\s*(.+?)\s*$", sql)
         if match:
             values[name] = match.group(1).strip()
     missing = [name for name in HEADERS if not values.get(name)]
@@ -80,7 +80,7 @@ def main() -> None:
     parser.add_argument("--statement-timeout-ms", type=int, default=0)
     args = parser.parse_args()
 
-    if not re.fullmatch(r"C9\\.\\d{2}", args.rule_id):
+    if not re.fullmatch(r"C9\.\d{2}", args.rule_id):
         raise ValueError("Rule ID must use C9.NN format.")
     if args.statement_timeout_ms < 0:
         raise ValueError("Statement timeout must be zero or positive.")
@@ -166,7 +166,7 @@ def main() -> None:
         "audit_tables_required": list(AUDIT_TABLES),
     }
     manifest_path = folder / "execution_manifest.json"
-    manifest_path.write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\\n", encoding="utf-8")
+    manifest_path.write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print(f"Rule: {args.rule_id} v{headers['Rule Version']}")
     print(f"Database: {database}; mode: {args.mode}; transaction: {outcome}")
     print(f"Result sets: {len(result_sets)}; manifest: {manifest_path.relative_to(ROOT)}")
