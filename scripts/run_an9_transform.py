@@ -99,7 +99,7 @@ def main() -> None:
             raise ValueError(message)
     missing = [
         name for name in AUDIT_TABLES
-        if not re.search(rf"(?is)\\bINSERT\\s+INTO\\s+{re.escape(name)}\\b", sql)
+        if not re.search(rf"(?is)\bINSERT\s+INTO\s+{re.escape(name)}\b", sql)
     ]
     if missing:
         raise ValueError(
