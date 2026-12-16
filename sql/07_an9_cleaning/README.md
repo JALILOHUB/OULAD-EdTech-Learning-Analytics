@@ -19,7 +19,7 @@ The detailed dependencies, grains, denominators, semantic decisions, and accepta
 
 **AN9.00 is the only SQL package authorized for the initial execution gate.** It is SELECT-only and must be executed only through `scripts/run_an9.py` with the explicit `--authorize` flag, after reviewing the canonical SQL.
 
-No C9 transformation SQL is authorized by the presence of a plan, notebook, or runner. Each later package requires a separate review and explicit approval before any persistent DDL/DML, index, or derived object is created.
+No C9 transformation SQL is authorized by the presence of a plan, notebook, or runner. Each later package requires a separate review and explicit execution approval. `scripts/run_an9_transform.py` is separate from the read-only AN9.00 runner: it executes one versioned rule per transaction, supports rollback-only dry-run mode, and requires an approval reference plus `--confirm-write` for a persistent commit. Each rule SQL file must write to both PostgreSQL audit tables before it can be run.
 
 ## Safety, cleaning authority, and audit
 
