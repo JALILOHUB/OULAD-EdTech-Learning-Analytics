@@ -1,2 +1,2 @@
-﻿database_name,database_user,server_version,transaction_read_only,search_path,inspected_at_utc
-oulad_an8_work,postgres,18.6,on,"""$user"", public",2026-12-18 22:20:42.915730
+﻿"database_name","server_version","transaction_read_only","search_path","inspected_at_utc"
+"oulad_an8_work","18.6","on","""$user"", public","2026-12-18 22:20:42.915730"

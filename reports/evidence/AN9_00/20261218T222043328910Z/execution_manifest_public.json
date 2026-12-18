@@ -26,13 +26,12 @@
                             "rows":  1,
                             "columns":  [
                                             "database_name",
-                                            "database_user",
                                             "server_version",
                                             "transaction_read_only",
                                             "search_path",
                                             "inspected_at_utc"
                                         ],
-                            "sha256":  "087E5D8ED3D218A7610E67ED8BA42632630B55DBCCEEC7CE4336028F86CAFE29"
+                            "sha256":  "CAE902615D16FCA46DCC5B2E6FEF42BF61DC43F1CABB5BC7C2C979A661EB573F"
                         },
                         {
                             "result_set":  2,
