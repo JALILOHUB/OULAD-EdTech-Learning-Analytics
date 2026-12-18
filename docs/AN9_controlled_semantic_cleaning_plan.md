@@ -1,6 +1,6 @@
 # AN9 — Controlled Semantic Cleaning and Educational Analysis
 
-**Status:** Planning baseline prepared; AN9.00 is the only authorized execution candidate in the initial work package. No transformation SQL has been executed and no persistent analytical objects have been approved.
+**Status:** AN9.00 was executed read-only on 2026-12-18 and its six retained result sets, sanitized public manifest, and catalog implications have been reviewed. C9.04 is the next design package. No C9 transformation SQL has been executed and no persistent analytical objects have been created or approved.
 **Branch:** `feat/an9-controlled-semantic-cleaning`
 **Target workspace:** existing PostgreSQL database `oulad_an8_work`
 **Source boundary:** `source_ref` is a recoverable reference copy inside `oulad_an8_work`, not an immutable or protected layer. Evidence-based, audited modification or deletion is permitted when justified; recovery is available from the protected original `oulad_analytics` database or verified source backups.
@@ -87,6 +87,29 @@ The 32,593 registered learner–presentation rows partition into:
 
 Absence of a VLE row is not evidence that no learning occurred. Recorded platform activity is not attendance, learning quality, or learning achievement.
 
+### 3.4 AN9.00 — executed workspace inventory (2026-12-18)
+
+**Execution evidence:** Run ID `20261218T222043328910Z`; database `oulad_an8_work`; PostgreSQL 18.6; read-only transaction `on`; runtime 0.489 seconds. Canonical SQL SHA-256: `242DD9292577C6B20962C9163CDF92F76B91AF97C92D6032302E363F17531831`. Published result-set row counts: 1, 8, 7, 43, 0, 0; all six CSV hashes match the sanitized public manifest.
+
+| Area | Verified result | Design consequence |
+|---|---|---|
+| `source_ref` | Seven permanent tables; 43 nullable TEXT columns | Preserve source values; use explicit guarded casts |
+| `working` | Schema exists; zero relation objects | No working tables to reuse |
+| `audit` | Schema exists; zero relation objects | First approved rule must bootstrap audit register and step log transactionally |
+| `derived` | Schema exists; zero relation objects | No derived objects to reuse |
+| `public` | Zero relation objects | Do not rely on public-schema objects |
+| Constraints | Zero rows | Validate key uniqueness and join cardinality in every rule |
+| Indexes | Zero rows | Inspect plans/runtime before any index proposal |
+
+The seven `source_ref` relations are `assessments`, `courses`, `student_assessment`, `student_info`, `student_registration`, `student_vle`, and `vle`. All 43 columns are `text`, nullable, with no defaults or column comments.
+
+PostgreSQL `reltuples` estimates: assessments 206; courses -1 (no statistics); student_assessment 173,912; student_info 32,593; student_registration 32,593; student_vle 10,656,692; vle 6,364. These are estimates, not exact counts. The `student_vle` estimate is 1,412 above the historical exact count 10,655,280; this does not establish changed rows. AN9.00 did not run exact row-count queries.
+
+The current role has schema USAGE and CREATE privileges; these describe capability, not approval. Search path `"$user", public` excludes `source_ref`, so C9 SQL must schema-qualify source relations.
+
+**Manifest provenance limitation:** execution-time metadata records branch `feat/an9-controlled-semantic-cleaning`, Git HEAD `bfc0108`, and `git_worktree_clean = false`; this is not a clean commit-level provenance claim. The SQL fingerprint and public CSV hashes are independently validated. The public identity CSV and manifest were later sanitized to omit the database login identifier; the original local manifest remains private.
+
+**Disposition:** AN9.00 is reviewed and closed as an inventory gate. No source data or persistent object was modified. C9.04 design may proceed; write execution remains separately gated.
 ## 4. Transformation rule register
 
 ### C9.04 — Presentation temporal foundation
@@ -339,7 +362,7 @@ Every metric or transformation record must carry these 14 documented field group
 
 | Risk / open decision | Consequence | Control or required decision | Status |
 |---|---|---|---|
-| Empty or absent analytical schemas | Incorrect assumption about reusable objects | Inspect namespace inventory, owner, object count, and privileges before design | Open until AN9.00 |
+| Empty analytical schemas | Incorrect assumption about reusable objects | AN9.00 confirms working/audit/derived exist but contain zero relation objects; bootstrap audit tables transactionally in the first approved rule | Resolved for inventory; bootstrap design required |
 | Approximate presentation anchors | Calendar-date bias | Preserve relative days; flag estimates and prohibit day-level external joins | Rule proposed; review required |
 | Repeated VLE candidate keys | Click totals depend on scenario | Retain R0/R1/R2 and group lineage; no universal deduplication | Open semantic limitation |
 | Banked-result meaning | Participation may be misclassified | Keep separate as transferred result pending source wording verification | Open |
@@ -399,7 +422,7 @@ A failed gate blocks downstream promotion. A REVIEW state must be explained and 
 
 ## 7. Proposed database outputs — not yet created or approved
 
-The following are candidate designs subject to AN9.00 inventory and subsequent review:
+The following are proposed designs informed by the completed AN9.00 inventory; none has been created or approved for database execution:
 
 - `audit.cleaning_rule_register` — proposed PostgreSQL table in the existing `audit` schema; one record per rule/version, including purpose, evidence, source/target grain, operation class, expected impact, alternatives, and approval state.
 - `audit.cleaning_step_log` — proposed PostgreSQL table in the existing `audit` schema; one record per execution step, including execution ID, rule/version, approval reference, SQL hash, dry-run/write mode, affected rows and keys, before/after counts, transaction outcome, metric impact, recovery source, and validation status.
@@ -427,7 +450,7 @@ Initial AN9 repository package:
 - `scripts/run_an9_transform.py` — separate write-capable executor for one versioned C9 rule per transaction. It fixes the target database to `oulad_an8_work`, requires explicit INSERT statements into both audit tables in rule SQL, supports rollback-only `dry-run`, and blocks persistent writes unless an approval reference and `--confirm-write` are supplied.
 - `notebooks/12_an9_controlled_cleaning.ipynb` — canonical AN9.00 execution, evidence-retention, review, and reconciliation notebook. It reads the canonical SQL file, executes it in a read-only transaction after explicit notebook authorization, saves all six result sets and a hashed manifest, then reviews the retained files without reconnecting to PostgreSQL.
 
-After AN9.00 review and explicit approval:
+After C9.04 design, SQL review, rollback-only dry-run, and explicit write approval:
 - C9.04–C9.07 canonical SQL under `sql/07_an9_cleaning/` (with C9.01–C9.03 sequenced as specified in Section 10);
 - extensions to the guarded runner for individually authorized query IDs;
 - `notebooks/13_an9_educational_findings.ipynb` for subgroup analysis using validated curated outputs;
@@ -450,9 +473,9 @@ The current repository still contains historical references that identify AN9 as
 
 ## 10. Execution order and change control
 
-1. AN9.00 read-only continuity inventory.
-2. Review the AN9.00 output, actual schemas/objects, and the renumbering impact map.
-3. Approve or revise C9.04 temporal foundation.
+1. AN9.00 read-only continuity inventory — EXECUTED and REVIEWED on 2026-12-18.
+2. Review actual schemas/objects and the renumbering impact map — COMPLETED for AN9.00 catalog evidence.
+3. Design C9.04 temporal foundation and transactional audit bootstrap; prepare SQL for static review and dry-run. Database write execution remains separately gated.
 4. Approve C9.01 registration/withdrawal.
 5. Approve C9.02 assessment semantics.
 6. Approve C9.03 VLE representation.

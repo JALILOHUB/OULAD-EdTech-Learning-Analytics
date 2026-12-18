@@ -4,7 +4,7 @@ This directory contains the canonical SQL source for the AN9 database work packa
 
 ## Execution order and dependencies
 
-1. **AN9.00 — Continuity inventory:** read-only catalog inspection of the existing `oulad_an8_work` database. It reports database/session identity, schemas and privileges, relations, columns, constraints, and indexes.
+1. **AN9.00 — Continuity inventory:** EXECUTED read-only on 2026-12-18 and reviewed from six retained result sets. It confirms seven `source_ref` tables, 43 nullable TEXT columns, empty `working`/`audit`/`derived`/`public` schemas, zero constraints, and zero indexes. Catalog row estimates are not exact counts.
 2. **C9.04 — Presentation temporal foundation:** dependent on reviewed AN9.00 evidence and explicit approval.
 3. **C9.01 — Registration and withdrawal semantics:** depends on the approved temporal foundation.
 4. **C9.02 — Assessment opportunity, result, and timing states:** depends on the temporal foundation and reviewed source semantics.
@@ -17,9 +17,9 @@ The detailed dependencies, grains, denominators, semantic decisions, and accepta
 
 ## Authorization boundary
 
-**AN9.00 is the only SQL package authorized for the initial execution gate.** It is SELECT-only and is executed directly from `notebooks/12_an9_controlled_cleaning.ipynb` after the canonical SQL is reviewed and the notebook's explicit authorization cell is enabled. The notebook reads this SQL file without duplicating its text, verifies a read-only PostgreSQL transaction, captures all six result sets, and retains CSV outputs plus a JSON manifest with SHA-256 hashes under the ignored `outputs/an9/continuity_inventory/` directory. Subsequent review cells reload those saved files and do not reconnect to PostgreSQL.
+**AN9.00 was executed from `notebooks/12_an9_controlled_cleaning.ipynb` in a PostgreSQL read-only transaction.** Its six result sets and sanitized public manifest are retained under `reports/evidence/AN9_00/20261218T222043328910Z/`; the private original manifest and local execution outputs remain under the Git-ignored `outputs/an9/continuity_inventory/` directory. The notebook review uses retained files and does not reconnect to PostgreSQL.
 
-No C9 transformation SQL is authorized by the presence of a plan, notebook, or runner. Each later package requires a separate review and explicit execution approval. `scripts/run_an9_transform.py` is reserved for later approved C9 transformation packages and is not part of AN9.00 execution: it executes one versioned rule per transaction, supports rollback-only dry-run mode, and requires an approval reference plus `--confirm-write` for a persistent commit. Each rule SQL file must contain explicit INSERT statements into both PostgreSQL audit tables before it can be run.
+C9 transformation SQL preparation may proceed from reviewed AN9.00 evidence, but no C9 transformation has been executed. A plan, notebook, or runner does not authorize database writes. Each later package requires a separate review and explicit execution approval. `scripts/run_an9_transform.py` is reserved for later approved C9 transformation packages and is not part of AN9.00 execution: it executes one versioned rule per transaction, supports rollback-only dry-run mode, and requires an approval reference plus `--confirm-write` for a persistent commit. Each rule SQL file must contain explicit INSERT statements into both PostgreSQL audit tables before it can be run.
 
 ## Safety, cleaning authority, and audit
 

@@ -52,9 +52,9 @@ The UCI Machine Learning Repository Dataset 349 was used for reproducible acquis
 
 ## Current status
 
-**Last updated:** 16 December 2026
+**Last updated:** 18 December 2026
 
-The PostgreSQL RAW, QUALITY, and STAGING engineering foundation is complete within its documented scope. WO-1 and WO-2 are complete within their approved investigative scopes. AN5 — Engagement Sensitivity, AN6 — Recorded VLE Activity Patterns, and AN7 — Outcome Associations are closed within their documented scopes. AN8 Part 3 diagnostic validation P3.00–P3.13 is closed within its documented scope. AN9 — controlled semantic cleaning and educational analysis — is in repository preparation on the dedicated feature branch; AN9.00 remains pending local execution and review.
+The PostgreSQL RAW, QUALITY, and STAGING engineering foundation is complete within its documented scope. WO-1 and WO-2 are complete within their approved investigative scopes. AN5 — Engagement Sensitivity, AN6 — Recorded VLE Activity Patterns, and AN7 — Outcome Associations are closed within their documented scopes. AN8 Part 3 diagnostic validation P3.00–P3.13 is closed within its documented scope. AN9 — controlled semantic cleaning and educational analysis — is active on the dedicated feature branch. AN9.00 was executed read-only on 18 December 2026 and its published evidence has been reviewed; C9.04 design is next.
 
 - Seven RAW and seven typed STAGING tables remain preserved. The historical 29-test quality registry records 25 PASS, 4 REVIEW, and 0 FAIL; its historical executed_at values remain NULL.
 - The repeated `student_vle` candidate key remains non-unique. No source rows were deleted, deduplicated, or aggregated.
@@ -68,3 +68,6 @@ The PostgreSQL RAW, QUALITY, and STAGING engineering foundation is complete with
 - **P3.12/P3.13 closed:** P3.12 passed 14/14 validation checks; P3.13 passed 30/30 after cross-query reconciliation. P3.13's six result sets report 229,057 candidate opportunities, matching P3.09, and zero observed join fan-out. The 171,047 figure is the P3.09 recorded-result-row total, not the opportunity denominator. The 229,057 candidate count is not an approved production KPI.
 - The 40-point threshold remains a sensitivity scenario. The candidate opportunity count is not an approved production KPI until its eligibility semantics and reporting contract are formally defined.
 - AN8 Part 3 was diagnostic only; it did not apply cleaning transformations. AN9 is the next controlled semantic-cleaning workstream and uses the existing `oulad_an8_work` database only. Its `source_ref` schema is a recoverable reference copy, not an immutable boundary. Evidence-based updates, filtering, aggregation, normalization, and deletion may be applied under versioned rules and PostgreSQL audit records; there is no arbitrary deletion ceiling. The original `oulad_analytics` database and its RAW, QUALITY, and STAGING layers remain protected. AN9.00 inventory execution and review are still pending. Metric contracts and curated reporting outputs, Power BI, and the final report remain downstream.
+
+- **AN9.00 executed and reviewed:** the current `oulad_an8_work` inventory confirms seven `source_ref` tables and 43 nullable TEXT columns. The `working`, `audit`, and `derived` schemas exist but are empty; the inventory found zero constraints and zero indexes. PostgreSQL catalog row estimates are not exact counts. Evidence: `reports/evidence/AN9_00/20261218T222043328910Z/`.
+- No C9 transformation or persistent database change has been executed. C9.04 is the next design package; its audit bootstrap and temporal-anchor SQL remain subject to static review, rollback-only dry-run, and separate write approval.

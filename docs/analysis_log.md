@@ -882,3 +882,17 @@ On successful execution, the notebook captures all six result sets, rolls back t
 The obsolete standalone `scripts/run_an9.py` AN9.00 command-line entry point was removed. `scripts/run_an9_transform.py` remains separate because it is reserved for later C9 transformation transactions and is not an AN9.00 execution mechanism. Documentation in the AN9 SQL package, notebook guide, root README, and AN9 plan was aligned with this workflow.
 
 **Execution boundary:** this repository change prepares the notebook and documentation only. AN9.00 has not been executed as part of this change; no PostgreSQL data, schema, index, or persistent object was modified. The protected `oulad_analytics` database and RAW / QUALITY / STAGING layers remain untouched.
+
+## AN9.00 — Read-only workspace inventory and evidence review (2026-12-18)
+
+**Execution:** The owner executed AN9.00 from Notebook 12 against `oulad_an8_work` on PostgreSQL 18.6. The read-only transaction was confirmed as `on`; runtime was 0.489 seconds. Canonical SQL fingerprint: `242DD9292577C6B20962C9163CDF92F76B91AF97C92D6032302E363F17531831`. The retained result sets contain 1, 8, 7, 43, 0, and 0 rows. Their six published CSV hashes match the sanitized public manifest.
+
+**Catalog findings:** Seven permanent tables exist in `source_ref`; they contain 43 nullable TEXT columns with no defaults or column comments. The `working`, `audit`, `derived`, and `public` schemas contain zero relation objects. No constraints or indexes were returned for the inventoried user relations. The current role has schema USAGE and CREATE privileges; this is not write authorization. Search path `"$user", public` means C9 SQL must schema-qualify source relations.
+
+**Row-estimate limitation:** `pg_class.reltuples` estimates are 206 assessments, -1 courses (no statistics), 173,912 student_assessment, 32,593 student_info, 32,593 student_registration, 10,656,692 student_vle, and 6,364 vle. These are estimates, not exact counts. The student_vle estimate differs by 1,412 from the historical exact count 10,655,280; this does not establish that data changed.
+
+**Evidence and publication:** The public identity CSV and manifest were corrected in commit `7e281fb` to omit the database login identifier, and all six public CSV hashes were revalidated. The execution-time manifest records Git HEAD `bfc0108` and a non-clean worktree, so it does not establish a clean commit-level provenance snapshot. SQL fingerprint and published CSV hashes remain independently verified.
+
+**Interpretation and decision:** The source-reference structure matches the historical P3.00 seven-table / 43-TEXT-column contract. The analytical schemas exist but are empty, so there are no working, audit, or derived objects to reuse. Zero constraints means joins must independently validate key uniqueness and cardinality; zero indexes means query plans and scan costs need attention, but index creation is not authorized. C9.04 is the next design package and must bootstrap the audit register/step log transactionally because the audit schema contains no tables.
+
+**Execution boundary:** No C9 transformation was executed. No database object, source row, or protected RAW / QUALITY / STAGING layer was modified. AN5–AN8 queries were not rerun.
