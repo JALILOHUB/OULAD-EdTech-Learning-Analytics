@@ -79,7 +79,7 @@ AN9 repository work is maintained on its dedicated feature branch. The AN8 diagn
 
 AN8 Part 3 diagnostic execution is complete. No additional P3.12/P3.13 execution is required for documentation closeout. The executed P3.13 SQL and its fingerprint remain unchanged.
 
-The next work order is C9.04 temporal-anchor design and its transactional audit bootstrap, informed by the reviewed AN9.00 inventory. Do not repeat completed AN5–AN8 investigations. No database write is authorized merely by repository preparation; each transformation must have an evidence-backed rule, a reviewed SQL package, a transaction-level dry-run, an audit record, and explicit execution approval.
+The next work order is static review of C9.04 v1.0.0 and runner compatibility, followed by a rollback-only dry-run after local synchronization. Write mode remains separately gated. Do not repeat completed AN5–AN8 investigations. No database write is authorized merely by repository preparation; each transformation must have an evidence-backed rule, a reviewed SQL package, a transaction-level dry-run, an audit record, and explicit execution approval.
 
 The original `oulad_analytics` database and its RAW, QUALITY, and STAGING layers remain protected. No Power BI implementation begins until validated metric contracts and curated reporting outputs are available.
 
