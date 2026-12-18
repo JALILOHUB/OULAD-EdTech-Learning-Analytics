@@ -30,7 +30,7 @@ The registered learner–presentation population remains the analytical cohort. 
 - Record each operation in PostgreSQL audit tables inside `oulad_an8_work`. Proposed names are `audit.cleaning_rule_register` and `audit.cleaning_step_log`; these are database tables, not repository folders or local files. Inspect the existing `audit` schema before deciding whether to reuse, adapt, or create them. The audit trail documents the operation and does not restrict justified deletion.
 - Each destructive or modifying step records its evidence, rationale, exact operation, affected rows and keys, before/after row and distinct-key counts, metric impact, transaction outcome, reversibility/recovery source, SQL hash, execution timestamp, and validation result.
 - Use one transaction per approved rule. A dry-run executes the proposed statements and rolls back, reporting transactional impact where PostgreSQL supports it. A write run commits only when its approval reference and audit record are present.
-- AN9.00 remains a read-only inventory. Transformation execution uses a separate write-capable runner with an explicit write mode and a strict `oulad_an8_work` database guard.
+- AN9.00 remains a read-only inventory executed directly from Notebook 12 against the existing `oulad_an8_work` database. The notebook reads the canonical SQL file, enforces a read-only transaction and database identity check, captures six result sets, and persists a manifest plus hashed CSV evidence. Later review cells use the retained files without reconnecting to PostgreSQL. Transformation execution remains separate and uses a write-capable runner with an explicit write mode and a strict `oulad_an8_work` database guard.
 - Every transformation has a stable rule ID, version, source definition, target grain, exclusion semantics, alternative rule, expected impact, and validation contract.
 - Existing evidence is reused. Completed AN5–AN8 queries are not rerun merely to refresh documentation.
 - Read-only inventory is distinct from transformation execution. AN9.00 authorizes no persistent change; each later transformation requires its own reviewed implementation package and explicit execution approval.
@@ -424,9 +424,8 @@ Initial AN9 repository package:
 - `docs/AN9_controlled_semantic_cleaning_plan.md` — phase scope, evidence baseline, semantic rules, gates, execution order, and glossary.
 - `docs/AN9_renumbering_impact_map.md` — classification of legacy AN9/AN10 references; it does not rewrite historical records.
 - `sql/07_an9_cleaning/00_an9_continuity_inventory.sql` — canonical read-only catalog inventory.
-- `scripts/run_an9.py` — guarded command-line executor for AN9.00 only.
 - `scripts/run_an9_transform.py` — separate write-capable executor for one versioned C9 rule per transaction. It fixes the target database to `oulad_an8_work`, requires explicit INSERT statements into both audit tables in rule SQL, supports rollback-only `dry-run`, and blocks persistent writes unless an approval reference and `--confirm-write` are supplied.
-- `notebooks/12_an9_controlled_cleaning.ipynb` — execution-evidence review and reconciliation notebook. It validates the AN9.00 manifest and CSV hashes, loads the six catalog result sets, and records review gates. It does not connect to PostgreSQL or execute SQL itself.
+- `notebooks/12_an9_controlled_cleaning.ipynb` — canonical AN9.00 execution, evidence-retention, review, and reconciliation notebook. It reads the canonical SQL file, executes it in a read-only transaction after explicit notebook authorization, saves all six result sets and a hashed manifest, then reviews the retained files without reconnecting to PostgreSQL.
 
 After AN9.00 review and explicit approval:
 - C9.04–C9.07 canonical SQL under `sql/07_an9_cleaning/` (with C9.01–C9.03 sequenced as specified in Section 10);
