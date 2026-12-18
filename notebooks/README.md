@@ -158,17 +158,8 @@ The P3.13 interpretation cell explains the evolution from five analytical result
 
 ## AN9 — Controlled semantic cleaning and reconciliation
 
-`12_an9_controlled_cleaning.ipynb` is the AN9 phase notebook for retained execution evidence, catalog review, reconciliation, and transformation decision records. The initial notebook validates the AN9.00 execution manifest and exported CSV hashes, loads each catalog result set at its native grain, and presents the database identity, relation, column, constraint, and index inventories for review. It does not open a database connection or execute SQL.
+`12_an9_controlled_cleaning.ipynb` is the canonical AN9.00 execution, evidence-retention, review, and reconciliation workspace. It reads the six-statement SQL file from `sql/07_an9_cleaning/00_an9_continuity_inventory.sql`, verifies the fixed `oulad_an8_work` target and PostgreSQL read-only transaction, and executes directly from the notebook only after its explicit authorization cell is enabled. It retains all six result sets as CSV files and writes a JSON manifest with the SQL hash, database/session identity, row counts, result-set columns, and file SHA-256 hashes under the Git-ignored `outputs/an9/continuity_inventory/` directory. Later cells verify and reload those saved files without reconnecting to PostgreSQL. A matching valid manifest is reused rather than rerunning the inventory.
 
-AN9.00 is executed separately through `scripts/run_an9.py` and its canonical SQL file under `sql/07_an9_cleaning/`. Run the runner only after reviewing the SQL and explicitly authorizing the command. Do not use notebook **Run All** as an execution mechanism. No C9 transformation SQL or persistent database object is authorized by the initial notebook. C9.04, C9.01–C9.03, C9.05–C9.07 remain gated by AN9.00 review and separate implementation approval.
+Run cells individually in sequence; do not use notebook **Run All**. AN9.00 authorizes no C9 transformation or persistent database change. C9.04 and C9.01–C9.03 / C9.05–C9.07 remain gated by AN9.00 evidence review and separate implementation approval.
 
 `13_an9_educational_findings.ipynb` is a downstream planned notebook for validated educational subgroup findings. It must not be populated with unvalidated or pre-transformation metrics. See `docs/AN9_controlled_semantic_cleaning_plan.md` for the phase sequence, semantic constraints, and acceptance gates.
-
-
-## AN9.00 — Notebook-native execution and evidence
-
-`12_an9_controlled_cleaning.ipynb` is the execution, evidence-retention, review, and reconciliation workspace for the AN9.00 read-only catalog inventory. It reads the canonical six-statement SQL file from `sql/07_an9_cleaning/00_an9_continuity_inventory.sql`, verifies the target database and read-only transaction, and executes the statements directly from the notebook after an explicit authorization cell is enabled.
-
-The notebook retains all six result sets as CSV files and writes an execution manifest containing the query hash, database/session identity, row counts, result-set columns, and file SHA-256 hashes under `outputs/an9/continuity_inventory/`. The directory is local evidence and is ignored by Git. Later notebook cells verify and reload the retained outputs; they do not reconnect to PostgreSQL or rerun the inventory. A matching valid manifest is reused rather than triggering an unnecessary repeat execution.
-
-Run cells individually in sequence; do not use Run All. The notebook's execution transaction is read-only and does not authorize C9 transformations or persistent database changes. Each later C9 package remains subject to its own review and explicit approval.
