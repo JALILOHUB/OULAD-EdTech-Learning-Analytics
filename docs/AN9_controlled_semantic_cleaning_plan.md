@@ -127,7 +127,7 @@ The current role has schema USAGE and CREATE privileges; these describe capabili
 - Sensitivity to a mid-month anchor may be documented as optional and must not silently replace the baseline anchor.
 - The first C9.04 transaction bootstraps `audit.cleaning_rule_register` and `audit.cleaning_step_log` because AN9.00 found the `audit` schema empty. It creates `working.presentation_time_anchor` at one row per presentation code, validates all 22 source module-presentations map to the four anchors, and records the rule and execution.
 - The three primary keys in the new audit/anchor tables create supporting unique indexes. They apply only to newly created control/reference tables; no source-table index is proposed. These persistent DDL effects require explicit write approval after a successful rollback-only dry-run.
-- The SQL refuses to run if its target tables already exist, the source course grain differs from the validated 22-row baseline, or the observed presentation-code domain differs from the four expected codes.
+- The SQL refuses to run if its target tables already exist, the source course grain differs from the validated 22-row baseline, or the observed presentation-code domain differs from the four expected codes. The runner also rejects blank approval references and the reserved `DRY_RUN_NOT_APPROVED` sentinel in write mode.
 
 **Acceptance:** all four anchors are present, original relative days are preserved, sentinel and unknown states remain distinct, and temporal classifications reconcile to historical P3.02/P3.08 evidence.
 

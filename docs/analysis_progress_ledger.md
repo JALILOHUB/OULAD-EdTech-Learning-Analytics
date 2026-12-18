@@ -1318,3 +1318,5 @@ No SQL file, SQL execution fingerprint, database object, source data, RAW, QUALI
 - **Safety design:** strict `oulad_an8_work` and runner-context guards; source course row/grain/domain checks; refuses existing target objects; no source_ref DML. The three primary keys create unique indexes only on the new control/reference tables.
 - **Execution state:** PREPARED ONLY. No PostgreSQL syntax execution, dry-run, write run, or persistent database change is claimed.
 - **Next action:** static review the SQL and runner compatibility; then perform the rollback-only dry-run locally after synchronizing the branch. A write run requires separate explicit approval after dry-run evidence is reviewed.
+
+- **Runner approval safeguard:** write mode now rejects blank/whitespace approval references and the reserved `DRY_RUN_NOT_APPROVED` sentinel, while still requiring `--confirm-write`. This keeps committed C9.04 audit records from being mislabeled as dry-run records. Static code change only; no runner execution is claimed.

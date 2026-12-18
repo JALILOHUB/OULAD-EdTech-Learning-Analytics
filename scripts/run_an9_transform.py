@@ -84,8 +84,16 @@ def main() -> None:
         raise ValueError("Rule ID must use C9.NN format.")
     if args.statement_timeout_ms < 0:
         raise ValueError("Statement timeout must be zero or positive.")
-    if args.mode == "write" and (not args.approval_reference or not args.confirm_write):
-        raise SystemExit("WRITE BLOCKED: provide --approval-reference and --confirm-write.")
+    if args.mode == "write" and (
+        not args.approval_reference
+        or not args.approval_reference.strip()
+        or args.approval_reference.strip() == "DRY_RUN_NOT_APPROVED"
+        or not args.confirm_write
+    ):
+        raise SystemExit(
+            "WRITE BLOCKED: provide a non-empty, non-sentinel --approval-reference "
+            "and --confirm-write."
+        )
     if args.mode == "dry-run" and (args.approval_reference or args.confirm_write):
         raise SystemExit("Do not supply write-approval arguments in dry-run mode.")
 
