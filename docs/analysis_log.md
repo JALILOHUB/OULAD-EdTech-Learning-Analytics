@@ -896,3 +896,9 @@ The obsolete standalone `scripts/run_an9.py` AN9.00 command-line entry point was
 **Interpretation and decision:** The source-reference structure matches the historical P3.00 seven-table / 43-TEXT-column contract. The analytical schemas exist but are empty, so there are no working, audit, or derived objects to reuse. Zero constraints means joins must independently validate key uniqueness and cardinality; zero indexes means query plans and scan costs need attention, but index creation is not authorized. C9.04 is the next design package and must bootstrap the audit register/step log transactionally because the audit schema contains no tables.
 
 **Execution boundary:** No C9 transformation was executed. No database object, source row, or protected RAW / QUALITY / STAGING layer was modified. AN5–AN8 queries were not rerun.
+
+## C9.04 v1.0.0 — Presentation temporal foundation (prepared, not executed)
+
+Prepared `sql/07_an9_cleaning/01_c9_04_presentation_time_anchor.sql`. The transaction validates the source course relation against the historical 22 module-presentation baseline and four presentation codes; creates the audit rule register and step log inside the same transaction; creates `working.presentation_time_anchor`; inserts the four explicitly estimated month-start anchors; validates coverage of all 22 source module-presentations; and records the rule/step in PostgreSQL audit tables.
+
+The three primary keys create supporting unique indexes on the new audit and anchor tables. No index is proposed on any source relation. The SQL refuses to proceed if the expected target objects already exist or the source presentation domain differs from the verified baseline. A dry-run is expected to roll back all DDL/DML through the guarded runner. No C9.04 execution, database write, or persistent object creation has occurred in this repository preparation.

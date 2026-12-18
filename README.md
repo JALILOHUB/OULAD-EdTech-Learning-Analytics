@@ -71,3 +71,5 @@ The PostgreSQL RAW, QUALITY, and STAGING engineering foundation is complete with
 
 - **AN9.00 executed and reviewed:** the current `oulad_an8_work` inventory confirms seven `source_ref` tables and 43 nullable TEXT columns. The `working`, `audit`, and `derived` schemas exist but are empty; the inventory found zero constraints and zero indexes. PostgreSQL catalog row estimates are not exact counts. Evidence: `reports/evidence/AN9_00/20261218T222043328910Z/`.
 - No C9 transformation or persistent database change has been executed. C9.04 is the next design package; its audit bootstrap and temporal-anchor SQL remain subject to static review, rollback-only dry-run, and separate write approval.
+
+- **C9.04 v1.0.0 SQL prepared:** `sql/07_an9_cleaning/01_c9_04_presentation_time_anchor.sql` defines the transactional audit bootstrap and four approximate presentation anchors, validates the 22 source module-presentations, and records the rule/step. It has not been executed; its primary keys create unique indexes only on the new audit/anchor tables, subject to explicit write approval.

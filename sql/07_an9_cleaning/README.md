@@ -5,7 +5,7 @@ This directory contains the canonical SQL source for the AN9 database work packa
 ## Execution order and dependencies
 
 1. **AN9.00 — Continuity inventory:** EXECUTED read-only on 2026-12-18 and reviewed from six retained result sets. It confirms seven `source_ref` tables, 43 nullable TEXT columns, empty `working`/`audit`/`derived`/`public` schemas, zero constraints, and zero indexes. Catalog row estimates are not exact counts.
-2. **C9.04 — Presentation temporal foundation:** dependent on reviewed AN9.00 evidence and explicit approval.
+2. **C9.04 — Presentation temporal foundation:** prepared as `01_c9_04_presentation_time_anchor.sql` v1.0.0; includes transactional audit bootstrap and four estimated month-start anchors. Static review and rollback-only dry-run are required before any separately approved write.
 3. **C9.01 — Registration and withdrawal semantics:** depends on the approved temporal foundation.
 4. **C9.02 — Assessment opportunity, result, and timing states:** depends on the temporal foundation and reviewed source semantics.
 5. **C9.03 — Recorded VLE activity representation:** depends on the approved temporal foundation and R0/R1/R2 definitions.
@@ -19,7 +19,7 @@ The detailed dependencies, grains, denominators, semantic decisions, and accepta
 
 **AN9.00 was executed from `notebooks/12_an9_controlled_cleaning.ipynb` in a PostgreSQL read-only transaction.** Its six result sets and sanitized public manifest are retained under `reports/evidence/AN9_00/20261218T222043328910Z/`; the private original manifest and local execution outputs remain under the Git-ignored `outputs/an9/continuity_inventory/` directory. The notebook review uses retained files and does not reconnect to PostgreSQL.
 
-C9 transformation SQL preparation may proceed from reviewed AN9.00 evidence, but no C9 transformation has been executed. A plan, notebook, or runner does not authorize database writes. Each later package requires a separate review and explicit execution approval. `scripts/run_an9_transform.py` is reserved for later approved C9 transformation packages and is not part of AN9.00 execution: it executes one versioned rule per transaction, supports rollback-only dry-run mode, and requires an approval reference plus `--confirm-write` for a persistent commit. Each rule SQL file must contain explicit INSERT statements into both PostgreSQL audit tables before it can be run.
+C9.04 v1.0.0 SQL is prepared from reviewed AN9.00 evidence, but has not been executed. Its primary keys create supporting unique indexes on the new audit/anchor tables; no source-table index is included. A plan, notebook, or runner does not authorize database writes. Each later package requires a separate review and explicit execution approval. `scripts/run_an9_transform.py` is reserved for later approved C9 transformation packages and is not part of AN9.00 execution: it executes one versioned rule per transaction, supports rollback-only dry-run mode, and requires an approval reference plus `--confirm-write` for a persistent commit. Each rule SQL file must contain explicit INSERT statements into both PostgreSQL audit tables before it can be run.
 
 ## Safety, cleaning authority, and audit
 

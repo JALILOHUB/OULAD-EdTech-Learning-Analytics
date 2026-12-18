@@ -114,7 +114,7 @@ The current role has schema USAGE and CREATE privileges; these describe capabili
 
 ### C9.04 — Presentation temporal foundation
 
-**Purpose:** establish one versioned relative-time interpretation shared by registration, assessment, and VLE representations.
+**Purpose:** establish one versioned relative-time interpretation shared by registration, assessment, and VLE representations. The first implementation package is prepared in `sql/07_an9_cleaning/01_c9_04_presentation_time_anchor.sql` (version 1.0.0); it is a prepared artifact, not an executed transformation.
 
 - Create a presentation anchor reference for 2013B, 2013J, 2014B, and 2014J using the documented approximate month anchors: 2013B = 2013-02-01; 2013J = 2013-10-01; 2014B = 2014-02-01; 2014J = 2014-10-01.
 - These are approximate analytical anchors, not verified official course start dates.
@@ -125,6 +125,9 @@ The current role has schema USAGE and CREATE privileges; these describe capabili
 - Do not turn -1 into a calendar date or ordinary relative day.
 - Small dimensions and facts may carry `estimated_calendar_date`; the large VLE fact should carry `estimated_month` only. Do not join daily external events to estimated dates.
 - Sensitivity to a mid-month anchor may be documented as optional and must not silently replace the baseline anchor.
+- The first C9.04 transaction bootstraps `audit.cleaning_rule_register` and `audit.cleaning_step_log` because AN9.00 found the `audit` schema empty. It creates `working.presentation_time_anchor` at one row per presentation code, validates all 22 source module-presentations map to the four anchors, and records the rule and execution.
+- The three primary keys in the new audit/anchor tables create supporting unique indexes. They apply only to newly created control/reference tables; no source-table index is proposed. These persistent DDL effects require explicit write approval after a successful rollback-only dry-run.
+- The SQL refuses to run if its target tables already exist, the source course grain differs from the validated 22-row baseline, or the observed presentation-code domain differs from the four expected codes.
 
 **Acceptance:** all four anchors are present, original relative days are preserved, sentinel and unknown states remain distinct, and temporal classifications reconcile to historical P3.02/P3.08 evidence.
 
@@ -447,6 +450,7 @@ Initial AN9 repository package:
 - `docs/AN9_controlled_semantic_cleaning_plan.md` — phase scope, evidence baseline, semantic rules, gates, execution order, and glossary.
 - `docs/AN9_renumbering_impact_map.md` — classification of legacy AN9/AN10 references; it does not rewrite historical records.
 - `sql/07_an9_cleaning/00_an9_continuity_inventory.sql` — canonical read-only catalog inventory.
+- `sql/07_an9_cleaning/01_c9_04_presentation_time_anchor.sql` — prepared C9.04 v1.0.0 transaction; not executed.
 - `scripts/run_an9_transform.py` — separate write-capable executor for one versioned C9 rule per transaction. It fixes the target database to `oulad_an8_work`, requires explicit INSERT statements into both audit tables in rule SQL, supports rollback-only `dry-run`, and blocks persistent writes unless an approval reference and `--confirm-write` are supplied.
 - `notebooks/12_an9_controlled_cleaning.ipynb` — canonical AN9.00 execution, evidence-retention, review, and reconciliation notebook. It reads the canonical SQL file, executes it in a read-only transaction after explicit notebook authorization, saves all six result sets and a hashed manifest, then reviews the retained files without reconnecting to PostgreSQL.
 
@@ -475,7 +479,7 @@ The current repository still contains historical references that identify AN9 as
 
 1. AN9.00 read-only continuity inventory — EXECUTED and REVIEWED on 2026-12-18.
 2. Review actual schemas/objects and the renumbering impact map — COMPLETED for AN9.00 catalog evidence.
-3. Design C9.04 temporal foundation and transactional audit bootstrap; prepare SQL for static review and dry-run. Database write execution remains separately gated.
+3. C9.04 v1.0.0 SQL is prepared for static review and rollback-only dry-run. Database write execution remains separately gated.
 4. Approve C9.01 registration/withdrawal.
 5. Approve C9.02 assessment semantics.
 6. Approve C9.03 VLE representation.

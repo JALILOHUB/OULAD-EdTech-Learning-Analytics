@@ -1310,3 +1310,11 @@ No SQL file, SQL execution fingerprint, database object, source data, RAW, QUALI
 - **Decisions:** no existing working/audit/derived object is available for reuse. The first approved C9.04 implementation must create required audit tables transactionally before inserting audit records, or use a separately reviewed bootstrap package. No index creation is justified or authorized by AN9.00. No C9 transformation, DDL, DML, source-row change, or protected database modification has occurred.
 - **Files updated:** Notebook 12; AN9 controlled-cleaning plan; AN9 SQL README; root README; architecture; notebooks README; analysis log; progress ledger; documentation index.
 - **Next work order:** design C9.04's presentation-anchor table and audit bootstrap from reviewed evidence. Prepare complete SQL with required headers, explicit grains, guarded assumptions, before/after validation, and audit records. Static-review first, then use rollback-only dry-run after local synchronization. Do not use write mode, create indexes, or execute C9.01–C9.07 until the specific package is reviewed and separately approved.
+
+## C9.04 v1.0.0 — SQL package prepared (2026-12-18)
+
+- **Prepared artifact:** `sql/07_an9_cleaning/01_c9_04_presentation_time_anchor.sql`.
+- **Scope:** create `audit.cleaning_rule_register`, `audit.cleaning_step_log`, and `working.presentation_time_anchor` transactionally; seed four estimated month-start anchors; validate the 22 source module-presentations; record rule and step audit entries.
+- **Safety design:** strict `oulad_an8_work` and runner-context guards; source course row/grain/domain checks; refuses existing target objects; no source_ref DML. The three primary keys create unique indexes only on the new control/reference tables.
+- **Execution state:** PREPARED ONLY. No PostgreSQL syntax execution, dry-run, write run, or persistent database change is claimed.
+- **Next action:** static review the SQL and runner compatibility; then perform the rollback-only dry-run locally after synchronizing the branch. A write run requires separate explicit approval after dry-run evidence is reviewed.

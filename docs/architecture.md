@@ -82,3 +82,5 @@ AN8 Part 3 diagnostic execution is complete. No additional P3.12/P3.13 execution
 The next work order is C9.04 temporal-anchor design and its transactional audit bootstrap, informed by the reviewed AN9.00 inventory. Do not repeat completed AN5–AN8 investigations. No database write is authorized merely by repository preparation; each transformation must have an evidence-backed rule, a reviewed SQL package, a transaction-level dry-run, an audit record, and explicit execution approval.
 
 The original `oulad_analytics` database and its RAW, QUALITY, and STAGING layers remain protected. No Power BI implementation begins until validated metric contracts and curated reporting outputs are available.
+
+C9.04 v1.0.0 is now prepared as a repository SQL artifact. It bootstraps the audit register and step log in the same transaction, creates the approximate presentation-anchor reference, and validates source coverage. The SQL is prepared only; no PostgreSQL syntax check, dry-run, write execution, or persistent database change has occurred. Its primary keys create unique indexes on the new control/reference tables, and any write execution remains separately approval-gated.
