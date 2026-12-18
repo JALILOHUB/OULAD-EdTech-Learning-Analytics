@@ -51,7 +51,7 @@ def resolve_sql_file(value: str) -> Path:
     if SQL_ROOT not in path.parents or path.suffix.lower() != ".sql" or not path.is_file():
         raise ValueError("Provide an existing .sql file inside sql/07_an9_cleaning/.")
     if path.name == "00_an9_continuity_inventory.sql":
-        raise ValueError("AN9.00 must run only through scripts/run_an9.py.")
+        raise ValueError("AN9.00 is executed from Notebook 12; this runner accepts only later C9 transformation SQL.")
     return path
 
 
