@@ -1,0 +1,116 @@
+﻿{
+    "query_id":  "AN9.00",
+    "execution_method":  "notebook_12",
+    "query_file":  "sql/07_an9_cleaning/00_an9_continuity_inventory.sql",
+    "query_sha256":  "242DD9292577C6B20962C9163CDF92F76B91AF97C92D6032302E363F17531831",
+    "executed_at_utc":  "2026-12-18T22:20:43.635191+00:00",
+    "execution_scope":  "AN9.00 only",
+    "database":  {
+                     "database":  "oulad_an8_work",
+                     "postgresql_version":  "PostgreSQL 18.6 on x86_64-windows, compiled by msvc-19.44.35228, 64-bit",
+                     "transaction_read_only":  "on"
+                 },
+    "read_only":  true,
+    "source_data_modified":  false,
+    "result_set_count":  6,
+    "elapsed_seconds":  0.489,
+    "repository":  {
+                       "git_branch":  "feat/an9-controlled-semantic-cleaning",
+                       "git_head":  "bfc0108210c7e6f06cab0463f9955c995ffd34ca",
+                       "git_worktree_clean":  false
+                   },
+    "result_sets":  [
+                        {
+                            "result_set":  1,
+                            "file":  "result_set_01.csv",
+                            "rows":  1,
+                            "columns":  [
+                                            "database_name",
+                                            "database_user",
+                                            "server_version",
+                                            "transaction_read_only",
+                                            "search_path",
+                                            "inspected_at_utc"
+                                        ],
+                            "sha256":  "087E5D8ED3D218A7610E67ED8BA42632630B55DBCCEEC7CE4336028F86CAFE29"
+                        },
+                        {
+                            "result_set":  2,
+                            "file":  "result_set_02.csv",
+                            "rows":  8,
+                            "columns":  [
+                                            "schema_name",
+                                            "schema_owner",
+                                            "is_system_schema",
+                                            "relation_object_count",
+                                            "current_user_has_usage",
+                                            "current_user_has_create"
+                                        ],
+                            "sha256":  "B0C1378B6454508AD8085EF3C85D7564D92144D9947D8A2F544E8E68C017C376"
+                        },
+                        {
+                            "result_set":  3,
+                            "file":  "result_set_03.csv",
+                            "rows":  7,
+                            "columns":  [
+                                            "schema_name",
+                                            "relation_name",
+                                            "relation_type",
+                                            "persistence",
+                                            "estimated_rows",
+                                            "total_size",
+                                            "relation_comment"
+                                        ],
+                            "sha256":  "E23B1D6D423F643392E4F4819586B65289876D83F44DB47E0C519B11A596E13D"
+                        },
+                        {
+                            "result_set":  4,
+                            "file":  "result_set_04.csv",
+                            "rows":  43,
+                            "columns":  [
+                                            "schema_name",
+                                            "relation_name",
+                                            "ordinal_position",
+                                            "column_name",
+                                            "data_type",
+                                            "not_null",
+                                            "default_expression",
+                                            "column_comment"
+                                        ],
+                            "sha256":  "43AB3D25558EBEF217F81C6D1BCBB91933B5F01BB6A674B9EB3692EB777D7864"
+                        },
+                        {
+                            "result_set":  5,
+                            "file":  "result_set_05.csv",
+                            "rows":  0,
+                            "columns":  [
+                                            "schema_name",
+                                            "relation_name",
+                                            "constraint_name",
+                                            "constraint_type",
+                                            "constraint_definition",
+                                            "is_validated",
+                                            "is_deferrable",
+                                            "initially_deferred"
+                                        ],
+                            "sha256":  "333C4D1B6485027EAA2DBB26FCE00E1772618D8BDCDB87A580E1EB747E3371D9"
+                        },
+                        {
+                            "result_set":  6,
+                            "file":  "result_set_06.csv",
+                            "rows":  0,
+                            "columns":  [
+                                            "schema_name",
+                                            "table_name",
+                                            "index_name",
+                                            "access_method",
+                                            "is_primary",
+                                            "is_unique",
+                                            "is_valid",
+                                            "is_ready",
+                                            "index_definition"
+                                        ],
+                            "sha256":  "62000CCAEDC30D3C1FC06E6CD241FAAC8F004F77647EC8389258BC415FD15D9A"
+                        }
+                    ]
+}

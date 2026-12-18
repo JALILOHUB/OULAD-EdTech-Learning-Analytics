@@ -1,0 +1,9 @@
+﻿schema_name,schema_owner,is_system_schema,relation_object_count,current_user_has_usage,current_user_has_create
+audit,postgres,False,0,True,True
+derived,postgres,False,0,True,True
+public,pg_database_owner,False,0,True,True
+source_ref,postgres,False,7,True,True
+working,postgres,False,0,True,True
+information_schema,postgres,True,69,True,True
+pg_catalog,postgres,True,144,True,True
+pg_toast,postgres,True,0,True,True

@@ -1,0 +1,8 @@
+﻿schema_name,relation_name,relation_type,persistence,estimated_rows,total_size,relation_comment
+source_ref,assessments,table,p,206,48 kB,
+source_ref,courses,table,p,-1,16 kB,
+source_ref,student_assessment,table,p,173912,9128 kB,
+source_ref,student_info,table,p,32593,3688 kB,
+source_ref,student_registration,table,p,32593,1760 kB,
+source_ref,student_vle,table,p,10656692,613 MB,
+source_ref,vle,table,p,6364,424 kB,
