@@ -871,3 +871,14 @@ Notebook 12 was updated to review all six result sets, display complete catalog 
 The AN9 plan was corrected and expanded with the four score/transfer states, corrected pooled previous-attempt percentages, six evidence-led educational question/experiment domains, AN9-A/B/C comparisons, a 14-group metric/transformation contract, a risk and open-decision register, and explicit AN9 closure criteria. The renumbering impact map now includes the old/new stage crosswalk, AN11 meaning-collision warning, the supplied main-branch count seed, and a read-only reference scanner. A SQL package README documents dependencies and the AN9.00-only authorization boundary.
 
 These are repository preparation changes only. AN9.00 has not been executed, no PostgreSQL connection was opened, no transformation was run, and no database object or source data was modified. No C9.04 package has been created or authorized.
+
+
+## 2026-12-18 — AN9.00 execution workflow aligned with project notebook practice
+
+The AN9.00 execution path was corrected to follow the established project notebook pattern used in earlier analytical stages. Notebook 12 is now the single execution, evidence-retention, review, and reconciliation workspace for the read-only continuity inventory. It reads the canonical SQL file rather than duplicating SQL text, checks the six SELECT statements, and requires an explicit notebook authorization value before connecting to the fixed `oulad_an8_work` target in a PostgreSQL read-only transaction.
+
+On successful execution, the notebook captures all six result sets, rolls back the read-only transaction, and writes CSV evidence plus a JSON manifest containing database/session identity, SQL hash, result-set metadata, row counts, and SHA-256 hashes. A later notebook section verifies and reloads those retained files without reconnecting to PostgreSQL. A matching valid evidence manifest is reused to avoid unnecessary repeat execution.
+
+The obsolete standalone `scripts/run_an9.py` AN9.00 command-line entry point was removed. `scripts/run_an9_transform.py` remains separate because it is reserved for later C9 transformation transactions and is not an AN9.00 execution mechanism. Documentation in the AN9 SQL package, notebook guide, root README, and AN9 plan was aligned with this workflow.
+
+**Execution boundary:** this repository change prepares the notebook and documentation only. AN9.00 has not been executed as part of this change; no PostgreSQL data, schema, index, or persistent object was modified. The protected `oulad_analytics` database and RAW / QUALITY / STAGING layers remain untouched.
