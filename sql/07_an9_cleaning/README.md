@@ -17,9 +17,9 @@ The detailed dependencies, grains, denominators, semantic decisions, and accepta
 
 ## Authorization boundary
 
-**AN9.00 is the only SQL package authorized for the initial execution gate.** It is SELECT-only and must be executed only through `scripts/run_an9.py` with the explicit `--authorize` flag, after reviewing the canonical SQL.
+**AN9.00 is the only SQL package authorized for the initial execution gate.** It is SELECT-only and is executed directly from `notebooks/12_an9_controlled_cleaning.ipynb` after the canonical SQL is reviewed and the notebook's explicit authorization cell is enabled. The notebook reads this SQL file without duplicating its text, verifies a read-only PostgreSQL transaction, captures all six result sets, and retains CSV outputs plus a JSON manifest with SHA-256 hashes under the ignored `outputs/an9/continuity_inventory/` directory. Subsequent review cells reload those saved files and do not reconnect to PostgreSQL.
 
-No C9 transformation SQL is authorized by the presence of a plan, notebook, or runner. Each later package requires a separate review and explicit execution approval. `scripts/run_an9_transform.py` is separate from the read-only AN9.00 runner: it executes one versioned rule per transaction, supports rollback-only dry-run mode, and requires an approval reference plus `--confirm-write` for a persistent commit. Each rule SQL file must contain explicit INSERT statements into both PostgreSQL audit tables before it can be run.
+No C9 transformation SQL is authorized by the presence of a plan, notebook, or runner. Each later package requires a separate review and explicit execution approval. `scripts/run_an9_transform.py` is reserved for later approved C9 transformation packages and is not part of AN9.00 execution: it executes one versioned rule per transaction, supports rollback-only dry-run mode, and requires an approval reference plus `--confirm-write` for a persistent commit. Each rule SQL file must contain explicit INSERT statements into both PostgreSQL audit tables before it can be run.
 
 ## Safety, cleaning authority, and audit
 
