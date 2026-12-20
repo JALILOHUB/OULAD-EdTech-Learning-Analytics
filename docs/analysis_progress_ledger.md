@@ -1330,3 +1330,14 @@ No SQL file, SQL execution fingerprint, database object, source data, RAW, QUALI
 - **Execution status:** notebook is prepared but not locally executed. No C9.04 SQL execution, dry-run, PostgreSQL write, persistent object creation, or source modification is claimed. No dry-run results exist yet.
 - **Documentation updated:** AN9 plan, notebook index, AN9 SQL package README, analysis log, and this ledger.
 - **Next work order:** synchronize the new repository commit locally; inspect the notebook and execute its cells individually, leaving the authorization False during setup/static review. After reviewing the SQL, set the switch True and run only the execution cell. Save the notebook with outputs and inspect the generated sanitized evidence. Never use Run All. Review the dry-run evidence before any separate write approval request.
+
+
+## 2026-12-20 — C9.04 runner static-safety correction published
+
+- **Baseline verification:** inspected `feat/an9-controlled-semantic-cleaning`; its HEAD matched `f59073b541d00e9a81d225e404572e3b03ee7774`.
+- **Confirmed defect:** the transaction-control regex rejected line-leading PL/pgSQL `BEGIN` tokens inside dollar-quoted `DO` blocks. The check runs before dotenv loading and PostgreSQL connection creation; the reported failure therefore stopped before database connection.
+- **Runner change:** added a DO-body-aware masking step before the transaction-control guard. Independent transaction-control statements remain blocked. Existing database DDL, `ALTER SYSTEM`, `VACUUM`, and concurrent-index restrictions remain. Write authorization remains explicit; dry-run transaction completion still rolls back.
+- **Tests added:** `tests/test_run_an9_transform.py` covers valid DO blocks, independent transaction-control statements, prohibited DDL/operations, write-approval requirements, and rollback-only dry-run completion.
+- **Validation status:** tests are added but not yet executed in a verified project environment. No test result is claimed.
+- **Execution boundary:** no C9.04 SQL was run; no PostgreSQL connection was opened; no database object or source row was changed. Notebook 12, the C9.04 notebook, and `outputs/an9/transformations/notebook_attempt_20261220T175455466925Z` remain untouched.
+- **Next work order:** review the published diff and execute the focused unit-test suite in the synchronized local repository. Only after those tests pass should a single local Git synchronization command be issued. C9.04 must then restart with a fresh kernel and ordered static checks; dry-run authorization remains closed until the results are reviewed.
