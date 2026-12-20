@@ -68,7 +68,7 @@ $body$;
     def test_does_not_allow_transaction_commands_inside_do_body(self) -> None:
         for statement in ("COMMIT;", "ROLLBACK;", "SAVEPOINT s1;", "RELEASE s1;"):
             with self.subTest(statement=statement):
-                sql = f"DO $\nBEGIN\n    {statement}\nEND\n$;"
+                sql = f"DO $body$\nBEGIN\n    {statement}\nEND\n$body$;"
                 with self.assertRaisesRegex(ValueError, "Transaction control belongs to the runner"):
                     runner.validate_sql_safety(sql)
 
