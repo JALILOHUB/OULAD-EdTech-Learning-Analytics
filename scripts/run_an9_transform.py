@@ -21,13 +21,60 @@ TARGET_DATABASE = "oulad_an8_work"
 HEADERS = ("Rule ID", "Rule Version", "Question", "Expectation", "Grain",
            "Source", "Safety", "Runtime", "Read as")
 AUDIT_TABLES = ("audit.cleaning_rule_register", "audit.cleaning_step_log")
+DO_BLOCK = re.compile(
+    r"(?is)\bDO\s+(?:LANGUAGE\s+[A-Za-z_]\w*\s+)?"
+    r"(?P<tag>\$[A-Za-z_0-9]*\$)(?P<body>.*?)(?P=tag)"
+)
 FORBIDDEN = (
-    (re.compile(r"(?im)^\s*(BEGIN|COMMIT|ROLLBACK|SAVEPOINT|RELEASE)\b"), "Transaction control belongs to the runner."),
+    (re.compile(r"(?im)(?:^|;)\s*(BEGIN|COMMIT|ROLLBACK|SAVEPOINT|RELEASE)\b"),
+     "Transaction control belongs to the runner."),
     (re.compile(r"(?is)\b(CREATE|DROP|ALTER)\s+DATABASE\b"), "Database DDL is outside the AN9 runner scope."),
     (re.compile(r"(?is)\bALTER\s+SYSTEM\b"), "ALTER SYSTEM is not permitted."),
     (re.compile(r"(?is)\bVACUUM\b"), "VACUUM cannot run inside the rule transaction."),
     (re.compile(r"(?is)\b(CREATE|REINDEX)\s+INDEX\s+CONCURRENTLY\b"), "Concurrent index operations are not transaction-safe."),
 )
+
+
+def _mask_plpgsql_block_begins(sql: str) -> str:
+    """Mask PL/pgSQL block delimiters inside DO dollar-quoted bodies only."""
+    def replace_do(match: re.Match[str]) -> str:
+        body = re.sub(r"(?im)\bBEGIN\b", "__PLPGSQL_BLOCK_BEGIN__", match.group("body"))
+        return match.group(0).replace(match.group("body"), body)
+
+    return DO_BLOCK.sub(replace_do, sql)
+
+
+def validate_sql_safety(sql: str) -> None:
+    """Reject runner-owned transaction control and prohibited database operations."""
+    scan_sql = _mask_plpgsql_block_begins(sql)
+    for pattern, message in FORBIDDEN:
+        if pattern.search(scan_sql):
+            raise ValueError(message)
+
+
+def validate_mode_authorization(
+    mode: str, approval_reference: str | None, confirm_write: bool
+) -> None:
+    if mode == "write" and (
+        not approval_reference
+        or not approval_reference.strip()
+        or approval_reference.strip() == "DRY_RUN_NOT_APPROVED"
+        or not confirm_write
+    ):
+        raise SystemExit(
+            "WRITE BLOCKED: provide a non-empty, non-sentinel --approval-reference "
+            "and --confirm-write."
+        )
+    if mode == "dry-run" and (approval_reference or confirm_write):
+        raise SystemExit("Do not supply write-approval arguments in dry-run mode.")
+
+
+def complete_transaction(connection: psycopg.Connection, mode: str) -> str:
+    if mode == "write":
+        connection.commit()
+        return "COMMITTED"
+    connection.rollback()
+    return "DRY_RUN_ROLLED_BACK"
 
 
 def sha256_text(value: str) -> str:
@@ -84,27 +131,14 @@ def main() -> None:
         raise ValueError("Rule ID must use C9.NN format.")
     if args.statement_timeout_ms < 0:
         raise ValueError("Statement timeout must be zero or positive.")
-    if args.mode == "write" and (
-        not args.approval_reference
-        or not args.approval_reference.strip()
-        or args.approval_reference.strip() == "DRY_RUN_NOT_APPROVED"
-        or not args.confirm_write
-    ):
-        raise SystemExit(
-            "WRITE BLOCKED: provide a non-empty, non-sentinel --approval-reference "
-            "and --confirm-write."
-        )
-    if args.mode == "dry-run" and (args.approval_reference or args.confirm_write):
-        raise SystemExit("Do not supply write-approval arguments in dry-run mode.")
+    validate_mode_authorization(args.mode, args.approval_reference, args.confirm_write)
 
     sql_path = resolve_sql_file(args.sql_file)
     sql = sql_path.read_text(encoding="utf-8")
     headers = read_headers(sql)
     if headers["Rule ID"] != args.rule_id:
         raise ValueError(f"SQL declares {headers['Rule ID']}, not {args.rule_id}.")
-    for pattern, message in FORBIDDEN:
-        if pattern.search(sql):
-            raise ValueError(message)
+    validate_sql_safety(sql)
     missing = [
         name for name in AUDIT_TABLES
         if not re.search(rf"(?is)\bINSERT\s+INTO\s+{re.escape(name)}\b", sql)
@@ -156,12 +190,7 @@ def main() -> None:
                     result_sets.append(export_result(cursor, folder, index))
                 if not cursor.nextset():
                     break
-        if args.mode == "write":
-            connection.commit()
-            outcome = "COMMITTED"
-        else:
-            connection.rollback()
-            outcome = "DRY_RUN_ROLLED_BACK"
+        outcome = complete_transaction(connection, args.mode)
     except Exception:
         connection.rollback()
         raise
