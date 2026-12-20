@@ -912,3 +912,14 @@ The C9.04 dry-run is assigned to the dedicated notebook `notebooks/an9_c9_04_pre
 This is a workflow and repository-artifact change only. The notebook has not been executed, the C9.04 SQL has not been run against PostgreSQL, no dry-run result exists, and no database object or source row has been changed. The next execution must be performed by running the notebook cells individually; do not use Run All. A successful dry-run remains distinct from explicit approval for a persistent write.
 
 **Project evidence rule reaffirmed:** important SQL/Python execution, commands, outputs, checks, interpretations, and decisions must be preserved in repository files. PowerShell/Terminal is primarily for Git synchronization and necessary environment checks, not as the sole record of analytical execution. Do not repeat an earlier operation when its code and retained evidence already exist.
+
+
+## 2026-12-20 — AN9 transformation runner transaction-control scanner correction
+
+The published branch was inspected at the reported baseline commit `f59073b541d00e9a81d225e404572e3b03ee7774`. The branch head matched that commit. The runner's first forbidden-pattern check treated every line-leading `BEGIN` token as transaction control, including the block delimiter inside PostgreSQL `DO $$ ... BEGIN ... END $$` statements. Because this check precedes environment loading and `psycopg.connect`, the reported C9.04 rejection occurred before a database connection was opened.
+
+The runner now identifies dollar-quoted `DO` bodies and masks their PL/pgSQL `BEGIN` block delimiters before applying the transaction-control guard. Independent `BEGIN`, `COMMIT`, `ROLLBACK`, `SAVEPOINT`, and `RELEASE` statements remain prohibited. The existing database-DDL, `ALTER SYSTEM`, `VACUUM`, and concurrent-index guards remain in place. The write-approval gate and transaction completion logic were factored into directly testable functions; dry-run still calls rollback and never commit.
+
+Added `tests/test_run_an9_transform.py` with unit coverage for PL/pgSQL block acceptance, independent transaction-control rejection, prohibited DDL/operations, explicit write approval, and dry-run rollback behavior.
+
+**Validation status:** repository changes are published, but the new unit tests have not yet been executed in a verified project environment. No test pass is claimed. No C9.04 SQL, PostgreSQL connection, dry-run, or write execution was performed as part of this correction. Notebook 12 and the failed attempt directory were not modified.
