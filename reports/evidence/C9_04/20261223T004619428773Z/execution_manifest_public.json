@@ -1,0 +1,38 @@
+{
+  "rule_id": "C9.04",
+  "rule_version": "1.0.0",
+  "sql_file": "sql/07_an9_cleaning/01_c9_04_presentation_time_anchor.sql",
+  "sql_sha256": "C91677E33CCA4FF9B54E78C9553B19977B9C75D62F7F27D7A035C3D765A7503D",
+  "executed_at_utc": "2026-12-23T00:46:20.292021+00:00",
+  "mode": "dry-run",
+  "transaction_outcome": "DRY_RUN_ROLLED_BACK",
+  "database": {
+    "database": "oulad_an8_work",
+    "transaction_read_only": "off"
+  },
+  "elapsed_seconds": 0.863,
+  "result_set_count": 1,
+  "result_sets": [
+    {
+      "result_set": 1,
+      "file": "result_set_01.csv",
+      "rows": 1,
+      "columns": [
+        "rule_id",
+        "rule_version",
+        "database_name",
+        "anchor_rows",
+        "source_course_rows",
+        "source_rows_without_anchor",
+        "mapped_module_presentations",
+        "validation_status",
+        "source_ref_modified"
+      ],
+      "sha256": "BA88A66745F0CA0CCF7CDABE4EEBA9A4CB12ABD875BCAB8D199F873E8BC99489"
+    }
+  ],
+  "audit_tables_required": [
+    "audit.cleaning_rule_register",
+    "audit.cleaning_step_log"
+  ]
+}
