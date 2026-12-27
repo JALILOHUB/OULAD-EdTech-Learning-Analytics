@@ -454,11 +454,11 @@ Initial AN9 repository package:
 - `docs/AN9_controlled_semantic_cleaning_plan.md` — phase scope, evidence baseline, semantic rules, gates, execution order, and glossary.
 - `docs/AN9_renumbering_impact_map.md` — classification of legacy AN9/AN10 references; it does not rewrite historical records.
 - `sql/07_an9_cleaning/00_an9_continuity_inventory.sql` — canonical read-only catalog inventory.
-- `sql/07_an9_cleaning/01_c9_04_presentation_time_anchor.sql` — prepared C9.04 v1.0.0 transaction; not executed.
+- `sql/07_an9_cleaning/01_c9_04_presentation_time_anchor.sql` — C9.04 v1.0.0 transaction; rollback-only dry-run executed and validated PASS on 2026-12-23; no persistent write committed.
 - `scripts/run_an9_transform.py` — separate write-capable executor for one versioned C9 rule per transaction. It fixes the target database to `oulad_an8_work`, requires explicit INSERT statements into both audit tables in rule SQL, supports rollback-only `dry-run`, and blocks persistent writes unless an approval reference and `--confirm-write` are supplied.
 - `notebooks/12_an9_controlled_cleaning.ipynb` — canonical AN9.00 execution, evidence-retention, review, and reconciliation notebook. It reads the canonical SQL file, executes it in a read-only transaction after explicit notebook authorization, saves all six result sets and a hashed manifest, then reviews the retained files without reconnecting to PostgreSQL.
 
-After C9.04 design, SQL review, rollback-only dry-run, and explicit write approval:
+After C9.04 rollback-only dry-run validation, evidence publication review, and separate explicit write approval:
 - C9.04–C9.07 canonical SQL under `sql/07_an9_cleaning/` (with C9.01–C9.03 sequenced as specified in Section 10);
 - extensions to the guarded runner for individually authorized query IDs;
 - `notebooks/13_an9_educational_findings.ipynb` for subgroup analysis using validated curated outputs;
