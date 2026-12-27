@@ -1,6 +1,6 @@
 # AN9 — Controlled Semantic Cleaning and Educational Analysis
 
-**Status:** AN9.00 was executed read-only on 2026-12-18 and its six retained result sets, sanitized public manifest, and catalog implications have been reviewed. C9.04 is the next design package. No C9 transformation SQL has been executed and no persistent analytical objects have been created or approved.
+**Status:** AN9.00 was executed read-only on 2026-12-18 and is closed after review of its six retained result sets and sanitized public manifest. C9.04 v1.0.0 completed a passing rollback-only dry-run on 2026-12-23; no persistent write was performed or approved. C9.01 read-only registration/withdrawal profiling is next.
 **Branch:** `feat/an9-controlled-semantic-cleaning`
 **Target workspace:** existing PostgreSQL database `oulad_an8_work`
 **Source boundary:** `source_ref` is a recoverable reference copy inside `oulad_an8_work`, not an immutable or protected layer. Evidence-based, audited modification or deletion is permitted when justified; recovery is available from the protected original `oulad_analytics` database or verified source backups.
@@ -114,7 +114,7 @@ The current role has schema USAGE and CREATE privileges; these describe capabili
 
 ### C9.04 — Presentation temporal foundation
 
-**Purpose:** establish one versioned relative-time interpretation shared by registration, assessment, and VLE representations. The first implementation package is prepared in `sql/07_an9_cleaning/01_c9_04_presentation_time_anchor.sql` (version 1.0.0); it is a prepared artifact, not an executed transformation.
+**Purpose:** establish one versioned relative-time interpretation shared by registration, assessment, and VLE representations. The implementation package is `sql/07_an9_cleaning/01_c9_04_presentation_time_anchor.sql` (version 1.0.0). Its rollback-only dry-run passed on 2026-12-23; the transaction was rolled back, so no anchor or audit object was persisted. Persistent write execution remains unapproved.
 
 - Create a presentation anchor reference for 2013B, 2013J, 2014B, and 2014J using the documented approximate month anchors: 2013B = 2013-02-01; 2013J = 2013-10-01; 2014B = 2014-02-01; 2014J = 2014-10-01.
 - These are approximate analytical anchors, not verified official course start dates.
@@ -130,6 +130,10 @@ The current role has schema USAGE and CREATE privileges; these describe capabili
 - The SQL refuses to run if its target tables already exist, the source course grain differs from the validated 22-row baseline, or the observed presentation-code domain differs from the four expected codes. The runner also rejects blank approval references and the reserved `DRY_RUN_NOT_APPROVED` sentinel in write mode.
 
 **Acceptance:** all four anchors are present, original relative days are preserved, sentinel and unknown states remain distinct, and temporal classifications reconcile to historical P3.02/P3.08 evidence.
+
+**Dry-run evidence (2026-12-23):** run ID `20261223T004619428773Z`; database `oulad_an8_work`; outcome `DRY_RUN_ROLLED_BACK`; one result row; runtime 0.863 seconds. Validation returned four anchor rows, 22 source course rows, zero source rows without an anchor, 22 mapped module-presentations, `PASS`, and `source_ref_modified = false`. The public manifest is retained under `reports/evidence/C9_04/20261223T004619428773Z/`. It references `result_set_01.csv`; the CSV must be verified locally against the manifest hash before the evidence package is considered fully published. The dry-run does not create persistent database objects and does not authorize write mode.
+
+**Dependency clarification:** C9.04's anchor table was created only inside the rolled-back transaction and is not available for subsequent queries. C9.01 read-only profiling may proceed directly from the source relative-day offsets and `module_presentation_length`; it must not assume a persisted anchor or convert relative days to calendar dates. Any persistent C9.01 representation must separately satisfy the temporal-foundation dependency before commit.
 
 ### C9.01 — Registration and withdrawal semantics
 
@@ -479,8 +483,8 @@ The current repository still contains historical references that identify AN9 as
 
 1. AN9.00 read-only continuity inventory — EXECUTED and REVIEWED on 2026-12-18.
 2. Review actual schemas/objects and the renumbering impact map — COMPLETED for AN9.00 catalog evidence.
-3. C9.04 v1.0.0 SQL is prepared; `notebooks/an9_c9_04_presentation_time_anchor.ipynb` is the dedicated static-review, rollback-only dry-run, evidence-retention, and sanitized-publication workspace. Database write execution remains separately gated.
-4. Approve C9.01 registration/withdrawal.
+3. C9.04 v1.0.0 — rollback-only dry-run EXECUTED and VALIDATED (PASS) on 2026-12-23; transaction rolled back; no persistent write approved. Verify publication of the single referenced result CSV against the public manifest before closing the evidence package.
+4. C9.01 read-only registration/withdrawal semantic profiling — NEXT. Use relative-day offsets and presentation lengths directly; do not assume a persisted C9.04 anchor. Keep any persistent transformation separately gated.
 5. Approve C9.02 assessment semantics.
 6. Approve C9.03 VLE representation.
 7. Approve C9.05 learner profile.

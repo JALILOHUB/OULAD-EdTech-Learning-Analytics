@@ -923,3 +923,22 @@ The runner now identifies dollar-quoted `DO` bodies and masks their PL/pgSQL `BE
 Added `tests/test_run_an9_transform.py` with unit coverage for PL/pgSQL block acceptance, independent transaction-control rejection, prohibited DDL/operations, explicit write approval, and dry-run rollback behavior.
 
 **Validation status:** repository changes are published, but the new unit tests have not yet been executed in a verified project environment. No test pass is claimed. No C9.04 SQL, PostgreSQL connection, dry-run, or write execution was performed as part of this correction. Notebook 12 and the failed attempt directory were not modified.
+
+## 2026-12-23 — C9.04 v1.0.0 rollback-only dry-run
+
+The C9.04 v1.0.0 transaction was executed against `oulad_an8_work` in `dry-run` mode through the guarded repository runner. The retained execution ID is `20261223T004619428773Z`; the transaction outcome is `DRY_RUN_ROLLED_BACK`. The run returned one validation row and completed in 0.863 seconds.
+
+| Validation item | Observed result |
+|---|---:|
+| Presentation anchor rows | 4 |
+| Source course rows | 22 |
+| Source rows without an anchor | 0 |
+| Mapped module-presentations | 22 |
+| Validation status | PASS |
+| `source_ref` modified | false |
+
+**Decision:** C9.04's rollback-only validation is complete and passed. No persistent anchor or audit table was committed, and the dry-run does not authorize a write execution. The notebook's dry-run authorization switch is therefore retained as `False` after the completed run. The public evidence package is `reports/evidence/C9_04/20261223T004619428773Z/`; the manifest references `result_set_01.csv`, whose publication must be verified against the manifest hash before the evidence package is considered complete.
+
+**Next analytical step:** C9.01 read-only registration and withdrawal profiling. The profiling stage uses relative-day offsets directly and does not require a persisted C9.04 calendar anchor. No conversion to calendar dates is permitted on the assumption that the dry-run created a persistent anchor.
+
+The repository test suite has not been marked as passed: no test-run transcript or CI result was verified in the reviewed evidence. This remains a separate validation item.
